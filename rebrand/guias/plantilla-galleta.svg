@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1500" width="1500" height="1500" font-family="Arial, sans-serif" text-anchor="middle">
+  <g id="diseno"><circle cx="750" cy="750" r="750" fill="#e8e8e8"/></g>
+  <g id="guias" fill="none" stroke="#e5007d" stroke-width="3">
+    <circle cx="750" cy="750" r="670" stroke-dasharray="14 10"/>
+    <circle cx="750" cy="750" r="110" stroke-dasharray="14 10"/>
+    <circle cx="750" cy="750" r="54" fill="#fff"/>
+    <rect x="600" y="1130" width="300" height="130" stroke-dasharray="14 10"/>
+    <g fill="#e5007d" stroke="none" font-size="34"><text x="750" y="120">zona segura</text><text x="750" y="905">agujero: no pongas nada dentro</text><text x="750" y="1190">hueco para</text><text x="750" y="1230">B1 (va en vivo)</text></g>
+  </g>
+</svg>

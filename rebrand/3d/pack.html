@@ -1,0 +1,21 @@
+<body><script>
+(async()=>{const QL=.72,[DIR,F,T]=decodeURIComponent(location.hash.slice(1)).split('|'),out=[];let W,H;
+const one=async i=>{const im=new Image;im.src=DIR+'/f'+String(i).padStart(3,'0')+'.png';await new Promise((a,b)=>{im.onload=a;im.onerror=b});W=im.width;H=im.height;
+  const src=document.createElement('canvas');src.width=W;src.height=H;src.getContext('2d').drawImage(im,0,0);const full=[W,H];const Q=.84;W=Math.round(W*Q);H=Math.round(H*Q);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,W,H);const d=x.getImageData(0,0,W,H),p=d.data;let a=W,b=H,e=0,f=0;
+  // la sombra se suaviza aparte (sin grano) y se cuantiza: así el canal alfa casi no pesa
+  const sh=new Float32Array(W*H),so=new Uint8Array(W*H);
+  for(let Y=0,q=0;Y<H;Y++)for(let X=0;X<W;X++,q++){const k=q*4,A=p[k+3]/255,lum=Math.max(p[k],p[k+1],p[k+2]);so[q]=A>0&&!(A<.995&&lum<16)?1:0;
+    let v=Math.max(0,(A-.045)/.955);v*=Math.min(1,(H-Y)/(H*.16))*Math.min(1,(W-X)/(W*.12))*Math.min(1,X/(W*.06))*Math.min(1,Y/(H*.03));sh[q]=so[q]?-1:v}
+  const blur=(s,R,dx,dy)=>{const o=new Float32Array(s.length);for(let Y=0,q=0;Y<H;Y++)for(let X=0;X<W;X++,q++){if(s[q]<0){o[q]=-1;continue}let t=0,n=0;for(let z=-R;z<=R;z++){const u=X+z*dx,v=Y+z*dy;if(u<0||v<0||u>=W||v>=H)continue;const g=s[v*W+u];if(g>=0){t+=g;n++}}o[q]=t/n}return o};
+  const g=blur(blur(sh,3,1,0),3,0,1);
+  // sombra: imagen aparte a 1/4 de tamaño, rellenando por debajo del brazo
+  const sw=Math.ceil(W/4),shh=Math.ceil(H/4),sc=document.createElement('canvas');sc.width=sw;sc.height=shh;const sx=sc.getContext('2d'),sd=sx.createImageData(sw,shh);
+  for(let Y=0;Y<shh;Y++)for(let X=0;X<sw;X++){let t=0,n=0,R=2;while(!n&&R<40){for(let v=Math.max(0,Y*4-R);v<Math.min(H,Y*4+4+R);v+=1)for(let u=Math.max(0,X*4-R);u<Math.min(W,X*4+4+R);u+=1){const z=g[v*W+u];if(z>=0){t+=z;n++}}R+=6}sd.data[(Y*sw+X)*4+3]=n?Math.round(t/n*64)*255/64:0}
+  sx.putImageData(sd,0,0);
+  for(let Y=0,q=0;Y<H;Y++)for(let X=0;X<W;X++,q++){const k=q*4;let A=so[q]?(p[k+3]>250?255:Math.round(p[k+3]/17)*17):0;p[k+3]=A;if(!A)p[k]=p[k+1]=p[k+2]=0;if(A){if(X<a)a=X;if(X>e)e=X;if(Y<b)b=Y;if(Y>f)f=Y}}
+  x.putImageData(d,0,0);const t=document.createElement('canvas');t.width=e-a+1;t.height=f-b+1;t.getContext('2d').drawImage(c,-a,-b);
+  out[i]=[a,b,t.width,t.height,t.toDataURL('image/webp',QL).split(',')[1],sc.toDataURL('image/webp',.5).split(',')[1]]};
+for(let i=+F;i<+T;i++)await one(i);
+document.body.textContent='@@'+JSON.stringify({w:W,h:H,out:out.slice(+F)})+'@@'})().catch(e=>document.body.textContent='ERR '+e);
+</script>

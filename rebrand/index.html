@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jorge Cabrera — Diseñador Multimedia</title>
+<meta name="description" content="Diseñador multimedia en Zaragoza. Identidad visual y branding para deporte y cultura, motion graphics, 3D y producción con IA generativa.">
+<link rel="icon" href="/rebrand/assets/web/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/rebrand/assets/web/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rebrand/assets/web/favicon-180.png">
+<script>
+/* pantalla de carga: solo en la primera visita de la sesión. Se decide antes de pintar nada */
+try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1'); document.documentElement.classList.add('loading'); } } catch {}
+</script>
+<style>
+  *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    /* todo se mide en W: la foto y lo que va encima crecen juntos */
+    --W:min(80vw,104vh); --img:url(/rebrand/assets/web/habitacion.webp); --iw:2.5641; --ih:1.27186;
+    --S:min(43vw,75svh); --T:10px; --ink:#1b1b1b; --soft:#5a5a5a; --light:#f7f0e6; --head:56px; }
+  html { scrollbar-gutter:stable; background:#1c120b; scrollbar-color:#7a624b #1c120b; }
+  html.locked, html.loading { overflow:hidden; }
+  #loader { position:fixed; inset:0; z-index:100; display:none; place-items:center; background:#1c120b; color:#f7f0e6; }
+  .loading #loader, #loader.out { display:grid; } #loader svg { flex:none; width:var(--g); height:auto; overflow:visible; }
+  /* cabra y nombre forman un bloque centrado, los dos con la misma altura (--n: cuerpo de letra). Al abrirse, el bloque se corre a la izquierda y el nombre sale de detrás de la cabra */
+  .lock { --n:min(58px,12.4vw); --g:calc(var(--n)*2.2); --cabra-trazo:26; --move:.95s cubic-bezier(.65,0,.15,1); display:flex; align-items:center; transform:translateX(calc(50% - var(--g)/2)); }
+  .name { padding-left:calc(var(--n)*.42); overflow:hidden; -webkit-mask-image:linear-gradient(90deg,#0000 2%,#000 calc(var(--n)*.42)); mask-image:linear-gradient(90deg,#0000 2%,#000 calc(var(--n)*.42)); }
+  .name b { display:block; font-size:var(--n); line-height:1; letter-spacing:-.03em; padding:.06em .04em .06em 0; transform:translateX(-112%); }
+  .open .lock, .open .name b { transform:none; transition:transform var(--move); }
+  #loader.out { opacity:0; pointer-events:none; transition:opacity .5s .2s ease-out; } #loader.out .lock { opacity:0; transition:opacity .28s; }     /* primero se va el bloque, para no cruzarse con la portada */
+  body { font-family:system-ui,sans-serif; color:var(--ink); }
+  a { color:inherit; text-decoration:none; }
+  a:focus-visible, button:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+
+  header { position:fixed; inset:0 0 auto 0; height:var(--head); z-index:20; display:flex; align-items:center; justify-content:space-between; padding:0 28px; font-size:14px; color:var(--light); }
+  header nav { display:flex; gap:22px; }
+  header a { padding:8px 0; } #home svg { display:block; height:30px; width:auto; }
+  header a:hover, header a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
+
+  #intro { height:560vh; }
+  .stage { position:fixed; inset:0; perspective:2200px; overflow:hidden; z-index:1; }
+  #scene { position:fixed; inset:-30vh 0 0; overflow:hidden; }      /* margen arriba: en la pared de piezas, la habitación baja */
+  /* con la funda delante, la cámara mira a la pared; al entrar en un proyecto baja y descubre el tocadiscos entero */
+  .camera { position:absolute; inset:30vh 0 0; transform-origin:50% 100%; transform:translateY(15svh) scale(1.07); transition:transform 1s cubic-bezier(.45,0,.2,1); will-change:transform; }
+  .camera.down { transform:none; }
+  .hint { position:absolute; bottom:18px; left:0; right:0; text-align:center; font-size:14px; color:var(--light); }
+
+  /* ── FUNDA ── */
+  .book { position:absolute; left:50%; top:calc(50svh + var(--head)/2); width:var(--S); height:var(--S); margin:calc(var(--S)/-2) 0 0 calc(var(--S)/-2); transform-style:preserve-3d; }
+  .panel { position:absolute; inset:0; transform-style:preserve-3d; }
+  .panel.front { transform-origin:left center; }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .cover   { background:#6d6862; color:#fff; }
+  .rear    { background:#a3a3a3; transform:rotateY(180deg); }
+  .in-left { background:#b9b1a6; transform:rotateY(180deg); transform-style:preserve-3d; }
+  .in-right{ background:#f1ebe1; }
+  .cover, .rear { padding:7%; display:flex; flex-direction:column; justify-content:space-between; }
+  .cover strong { font-size:calc(var(--S)*.13); line-height:.95; letter-spacing:-.03em; }
+  .cover small { display:block; font-size:.28em; font-weight:400; letter-spacing:0; line-height:1.2; margin-top:.7em; }
+  .rear ol { list-style:none; font-size:calc(var(--S)*.042); line-height:1.7; }
+  .tag { font-size:12px; }
+  .rear, .in-right, .in-left { box-shadow:0 26px 50px -14px #000b; }   /* la funda flota delante de la pared */
+  .spine, .edge { position:absolute; top:0; bottom:0; width:var(--T); background:#777; }
+  .spine { left:calc(var(--T)/-2); transform:rotateY(-90deg); }
+  .edge  { right:calc(var(--T)/-2); transform:rotateY(90deg); background:#c9c9c9; }
+
+  .book, .book * { pointer-events:none; }              /* solo la solapa recibe clics */
+  .page, .page * { pointer-events:auto; }
+
+  /* ── DISCO ── */
+  .disc { position:absolute; inset:6%; transform-style:preserve-3d; }
+  .side { position:absolute; inset:0; border-radius:50%; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:grid; place-items:center;
+    background:var(--gloss), var(--vinyl); }
+  .disc, .deck-disc {
+    --gloss:conic-gradient(from -64deg,#ffd9a800 0 3%,#ffd9a838 8%,#ffe6c44d 9.5%,#ffd9a838 11%,#ffd9a800 17% 53%,#ffd9a81f 58.5%,#ffd9a82b 59.5%,#ffd9a81f 60.5%,#ffd9a800 66%);
+    --vinyl:radial-gradient(closest-side,#0000 36%,#0009 36.6%,#0000 38% 52%,#0008 52.4%,#0000 53% 68%,#0008 68.4%,#0000 69% 84%,#0008 84.4%,#0000 85% 97%,#3a322b 98.6%,#0b0908 100%), repeating-radial-gradient(circle,#161311 0,#1c1816 2px,#161311 4px); }
+  .disc .side.a { transform:translateZ(2px); } .side.b { transform:rotateY(180deg) translateZ(2px); }
+  .rim { position:absolute; left:calc(50% - 1.2px); top:0; bottom:0; width:2.4px; background:linear-gradient(#5b4a3b,#2a221c 30%,#15110e); transform:rotateY(90deg); }   /* canto: solo se ve cuando el disco está de perfil */
+  .disc-cast { position:absolute; inset:6%; border-radius:50%; background:radial-gradient(closest-side,#000 80%,#0000); }
+  .label { width:33.3%; aspect-ratio:1; border-radius:50%; background:#d9d9d9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22%; text-align:center; font-size:calc(var(--S)*.024); line-height:1.15; position:relative; padding:0 4%; }
+  .side .label { background:#efe6d8; }
+  .label::after { content:''; position:absolute; left:50%; top:50%; width:7%; aspect-ratio:1; border-radius:50%; background:#777; transform:translate(-50%,-50%); }
+
+  /* ── SOLAPA DERECHA ── */
+  .page { position:absolute; inset:0; padding:5.6% 8%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#b9ad9c transparent; }
+  .page h2 { font-size:calc(var(--S)*.065); letter-spacing:-.02em; line-height:1.1; margin-bottom:6%; outline:none; }
+  .page p { font-size:15px; line-height:1.6; color:var(--soft); margin-bottom:14px; max-width:44ch; }
+  .back { display:inline-block; font-size:14px; margin-bottom:3%; padding:4px 0; text-decoration:underline; text-underline-offset:4px; }
+  .tracks { list-style:none; }
+  .tracks a, .tracks div { display:flex; justify-content:space-between; gap:14px; padding:2.7% 0; border-bottom:1px solid #c4baac; font-size:max(16px,calc(var(--S)*.04)); font-weight:600; transition:padding .2s; }
+  .tracks a:hover { padding-left:10px; }
+  .tracks span { font-weight:400; color:var(--soft); }
+  .tracks.list a { font-size:max(15px,calc(var(--S)*.034)); padding:1.95% 0; }
+  .tracks.list span { font-size:.82em; white-space:nowrap; }
+  .tracks.list i { font-style:normal; display:inline-block; min-width:2.2em; margin-left:14px; text-align:right; }
+  .sides { display:flex; flex-wrap:wrap; gap:2px 16px; margin-bottom:3%; font-size:max(14px,calc(var(--S)*.026)); }
+  .sides a { padding:5px 0; color:var(--soft); }
+  .sides a:hover { color:var(--ink); }
+  .sides a[aria-current] { color:var(--ink); font-weight:700; text-decoration:underline 2px; text-underline-offset:7px; }
+  .sides a:focus-visible { outline-offset:-3px; }
+  .page h2.tight { margin-bottom:2.5%; }
+  @media (min-aspect-ratio:8/5) { .foto { display:none; } }     /* aquí ya se ve el marco con el retrato */
+  .foto { float:right; width:34%; aspect-ratio:4/5; object-fit:cover; object-position:50% 12%; margin:0 0 12px 20px; }
+  .page h3 { clear:both; font-size:max(18px,calc(var(--S)*.034)); letter-spacing:-.015em; line-height:1.2; padding-top:18px; margin-bottom:10px; }
+  .skills div { padding:12px 0; border-top:1px solid #c4baac; } .skills dt { font-weight:600; font-size:16px; } .skills dd { font-size:15px; line-height:1.5; color:var(--soft); } .skills span { display:block; color:var(--ink); font-size:14px; margin-top:2px; }
+  .logos { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:18px 30px; padding:6px 0 10px; } .logos img { display:block; height:30px; max-width:120px; object-fit:contain; filter:brightness(0); opacity:.75; } .logos li:nth-child(3) img { height:52px; }
+  #form { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; align-items:center; } #form .wide { grid-column:1/-1; } #form label { font-size:14px; font-weight:600; }
+  #form input, #form textarea { display:block; width:100%; margin-top:4px; padding:9px 11px; font:16px/1.4 system-ui,sans-serif; color:var(--ink); background:#fffaf2; border:1px solid #96897a; border-radius:4px; resize:none; } #form :is(input,textarea):focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+  #form button { justify-self:start; background:var(--ink); color:var(--light); font-weight:600; font-size:15px; padding:10px 24px; border-radius:6px; } #form button:hover { background:#3a332d; } #form button:disabled { opacity:.6; cursor:default; }
+  #form small { font-size:13px; line-height:1.4; color:var(--soft); } #form small a { text-decoration:underline; } #form .error { color:#9c2216; margin:0; } #form .error:empty { display:none; } .page .sent { color:var(--ink); font-weight:600; font-size:18px; padding:8% 0; outline:none; }
+  .links { list-style:none; display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:16px; padding-top:12px; border-top:1px solid #c4baac; font-size:14px; } .links a { text-decoration:underline; text-underline-offset:4px; display:inline-block; padding:4px 0; } .links li:last-child { padding:4px 0; color:var(--soft); }
+  .tracks.big a { font-size:max(20px,calc(var(--S)*.062)); }
+
+  /* ── TOCADISCOS: tumbado sobre la mesa, visto en perspectiva ── */
+  #player { --tilt:75deg; --H:calc(100svh - var(--head) - 40px - 52px - var(--W)*.30); position:fixed; inset:0; z-index:10; visibility:hidden; overflow:hidden; }
+  .rig { position:absolute; inset:0; pointer-events:none; perspective:calc(var(--W)*1.6916); perspective-origin:50% calc(100% - var(--W)*.5288); }      /* plato, pivote y brazo: se mueven juntos */
+  .room { position:absolute; left:50%; bottom:0; width:calc(var(--W)*var(--iw)); height:calc(var(--W)*var(--ih)); margin-left:calc(var(--W)*var(--iw)/-2); background:var(--img) 0 0/100% 100%; }
+  /* el retrato: en su sitio de la foto; si la pantalla es menos ancha, un poco más atrás en la mesa. En vertical asoma por detrás del tocadiscos */
+  .marco { --F:min(var(--W)*.2568, (50vw - var(--W)*.42)*.75); --home:max(50vw - var(--W)*.8415, 1.4vw - var(--F)*.325); --aside:calc(50vw + (max((50vw - var(--S))/2, var(--F)*.535 + 10px) - 50vw)*.935 - var(--F)*.823); position:absolute; left:var(--home); transition:transform 1s cubic-bezier(.45,0,.2,1); bottom:calc(var(--W)*.1798 + (var(--W)*.2568 - var(--F))*1.1 - var(--F)*.106); width:calc(var(--F)*1.447); height:calc(var(--F)*1.16); background:url(/rebrand/assets/web/marco.webp) 0 0/100% auto no-repeat; }
+  /* el peluche, sentado delante de la esquina del marco; se mueve con él y nunca se sale por la izquierda. La imagen lleva ya su sombra (32,6 % de margen a la izquierda) */
+  .peluche { --p:calc(var(--F)*1.02); --at:max(var(--F)*-.17, 1.2vw - var(--home)); position:absolute; left:calc(var(--at) - var(--p)*.326); transition:transform 1s cubic-bezier(.45,0,.2,1); bottom:calc(var(--F)*-.255); width:var(--p); aspect-ratio:920/606; background:url(/rebrand/assets/web/peluche.webp) 0 0/100% 100%; }
+  /* con la funda abierta se aparta al hueco de la izquierda, para que el disco no tape la cara */
+  .camera:not(.down) .peluche { transform:translate(max(0px, 4vw - min(var(--home), var(--aside)) - var(--at)), calc(var(--F)*-.13)); }
+  .camera:not(.down) .marco { transform:translateX(min(0px, var(--aside) - var(--home))); }
+  /* el pivote del plato, recortado de la misma foto: asoma por el agujero del disco */
+  .spindle { position:absolute; left:calc(50% - var(--W)*.0893); bottom:calc(var(--W)*.1796); width:calc(var(--W)*.0186); height:calc(var(--W)*.0201); border-radius:46% 46% 45% 45%/50% 50% 22% 22%;
+    background:var(--img) calc(var(--W)*(.0893 - var(--iw)/2)) calc(var(--W)*(.1997 - var(--ih)))/calc(var(--W)*var(--iw)) calc(var(--W)*var(--ih)); }
+  .deck { position:absolute; left:50%; top:calc(100% - var(--W)*.17); width:var(--W); height:calc(var(--W)*.84); margin:calc(var(--W)*-.42) 0 0 calc(var(--W)*-.5); transform:rotateX(var(--tilt)); transform-style:preserve-3d; }
+  .disc-shadow { position:absolute; left:4.5%; top:5.4%; width:75%; aspect-ratio:1; border-radius:50%; background:radial-gradient(closest-side,#000 88%,#0000); }
+  .deck-disc, .turn { transform-style:preserve-3d; } .turn { position:absolute; inset:0; }      /* .turn: la voltereta entre un proyecto y otro */
+  .turn::before { content:''; position:absolute; inset:0; border-radius:50%; background:#2b2520; transform:translateZ(calc(var(--W)*-.004)); }   /* canto */
+  .turn::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--gloss); }                                       /* el brillo no gira: la luz está quieta */
+  .deck-disc { position:absolute; left:6%; top:7.143%; width:72%; aspect-ratio:1; }
+  .deck-disc .side { backface-visibility:visible; background:var(--vinyl); }
+  .deck-disc .side.dorso { backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--gloss), var(--vinyl); transform:rotateY(180deg) translateZ(calc(var(--W)*.0045)); }
+  .deck-disc .label { font-size:calc(var(--W)*.021); }
+  .spin { position:absolute; inset:0; animation:spin 4s linear infinite; animation-play-state:paused; }
+  .playing .spin { animation-play-state:running; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  /* brazo 3D: fotogramas renderizados con la misma cámara que la foto */
+  .arm { position:absolute; left:calc(50% - var(--W)*.07); bottom:calc(var(--W)*.03); width:calc(var(--W)*.67); height:calc(var(--W)*.37); }
+
+  /* piezas: salen del disco y se levantan */
+  #content { color:var(--light); position:absolute; inset:0; overflow-y:auto; outline:none; scrollbar-width:none; }
+  #content::-webkit-scrollbar { display:none; }
+  .track { position:relative; }
+  .pin { position:sticky; top:0; height:100vh; height:100svh; perspective:1400px; overflow:hidden; }
+  .show { position:absolute; left:50%; top:calc(var(--head) + 40px); width:min(90vw,1100px); height:var(--H); transform:translateX(-50%); transform-style:preserve-3d; }
+  .piece { position:absolute; inset:0; margin:auto; display:grid; place-items:center; align-content:center; text-align:center; will-change:transform,opacity; }
+  .piece .block { height:var(--P); max-width:100%; margin:0; background:#b3b3b3; color:#333; box-shadow:0 22px 50px #0008; }
+  .piece h1 { font-size:clamp(44px,8vw,120px); letter-spacing:-.035em; line-height:.95; }
+  .piece p { margin-top:18px; font-size:17px; line-height:1.5; max-width:46ch; }
+  /* ── EXPERIENCIA: singles en fila sobre el tocadiscos ── */
+  /* la carátula se queda con lo que sobra: el texto siempre termina por encima del brazo */
+  .flow { --a:calc(var(--head) + 48px); --b:74px; --x:172px; --c:min(calc(100svh - var(--W)*.352 - var(--a) - var(--b) - var(--x)), 62vw, 380px); --t:min(90vw,640px,var(--W)*.9); position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none; }
+  .single, .years span, .go a { pointer-events:auto; } .single.still { cursor:default; }
+  .flow h1 { position:absolute; top:calc(var(--head) + 2px); left:0; right:0; text-align:center; font-size:20px; line-height:32px; letter-spacing:-.01em; }
+  .single { position:absolute; left:calc(50% - var(--c)/2); top:var(--a); width:var(--c); height:var(--c); transform-style:preserve-3d; cursor:pointer; will-change:transform,opacity; }
+  .single > * { position:absolute; inset:0; }
+  .single .front { background:linear-gradient(115deg,#fff3 0,#fff0 45%,#0003 100%), var(--k); display:grid; place-items:center; box-shadow:0 24px 44px -10px #000a; }
+  .single .front img { width:66%; max-height:58%; object-fit:contain; } .single .front b { font-size:calc(var(--c)*.2); letter-spacing:-.03em; color:#fff; }
+  .single .lomo { width:9px; inset:0 auto 0 0; background:linear-gradient(#0006,#0006), var(--k); transform-origin:0 50%; transform:rotateY(90deg); }
+  .single .lomo.d { inset:0 0 0 auto; transform-origin:100% 50%; transform:rotateY(-90deg); }
+  .single .mini { inset:3%; border-radius:50%; background:radial-gradient(closest-side,var(--k) 33%,#0000 33.8%), conic-gradient(from -64deg,#ffd9a800 3%,#ffd9a840 9.5%,#ffd9a800 17% 53%,#ffd9a82b 59.5%,#ffd9a800 66%), radial-gradient(closest-side,#0000 66%,#0009 66.6%,#0000 67.4%,#0000 83%,#0009 83.6%,#0000 84.4%), #191512; }
+  .years { position:absolute; left:0; right:0; top:calc(var(--a) + var(--c) + var(--b)*.35); height:40px; -webkit-mask-image:linear-gradient(90deg,#0000,#000 18% 82%,#0000); mask-image:linear-gradient(90deg,#0000,#000 18% 82%,#0000); }
+  .years::before { content:''; position:absolute; left:0; right:0; top:4px; height:1px; background:currentColor; opacity:.4; }
+  .years span { position:absolute; left:50%; top:0; width:130px; margin-left:-65px; padding-top:14px; text-align:center; font-size:14px; line-height:20px; cursor:pointer; }
+  .years span::before { content:''; position:absolute; left:50%; top:0; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:currentColor; }
+  .job { position:absolute; left:50%; top:calc(var(--a) + var(--c) + var(--b)); width:var(--t); margin-left:calc(var(--t)/-2); text-align:center; }
+  .job h2 { font-size:24px; line-height:1.2; letter-spacing:-.015em; } .job p { font-size:15px; line-height:1.5; margin-top:6px; } .job p b { font-weight:600; }
+  .go { display:flex; justify-content:center; gap:8px; margin-top:12px; } .go a { background:var(--light); color:var(--ink); font-size:14px; line-height:20px; font-weight:600; padding:7px 16px; border-radius:6px; white-space:nowrap; } .go a:hover { background:#fff; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+
+  /* textos a los lados: la historia a la izquierda, la ficha a la derecha */
+  .pin { --K:36px; --P:calc(var(--H) - var(--K)); --C:min(90vw,1100px,var(--H)*1.778); --N:min(300px,calc((100vw - var(--C))/2 - 72px)); }
+  .note { position:absolute; top:calc(var(--head) + 40px); width:var(--N); height:calc(100svh - var(--head) - 40px - 16px - var(--W)*.44); display:flex; flex-direction:column; justify-content:center; font-size:16px; line-height:1.55; pointer-events:none; }
+  .note.l { left:calc(50% - var(--C)/2 - 36px - var(--N)); } .note.r { left:calc(50% + var(--C)/2 + 36px); }
+  .note h2 { font-size:22px; line-height:1.2; letter-spacing:-.015em; margin-bottom:10px; }
+  .facts div + div { margin-top:14px; } .facts dt { font-size:14px; } .facts dd { font-weight:600; }
+  .piece .cap { margin-top:12px; font-size:15px; line-height:24px; max-width:none; }
+  .piece .facts, .piece .about { display:none; }
+  /* si no caben a los lados: texto general y ficha van en la entrada; si hay fases, debajo de la imagen */
+  .narrow .pin { --K:56px; -webkit-mask-image:linear-gradient(transparent calc(var(--head) + 6px), #000 calc(var(--head) + 40px)); mask-image:linear-gradient(transparent calc(var(--head) + 6px), #000 calc(var(--head) + 40px)); }   /* la imagen se desvanece antes de tocar el menú */
+  .narrow .piece .cap { line-height:1.4; }
+  .narrow .piece h1 { font-size:clamp(40px,7vw,72px); }
+  .narrow.phased .pin { --P:calc(var(--H) - 154px - var(--K)); }
+  .narrow.phased .piece:has(.block) { bottom:154px; }
+  .narrow:not(.phased) .note.l { display:none; }
+  .narrow:not(.phased) .piece .about { display:block; font-size:15px; margin-top:12px; }
+  .narrow .note.r { display:none; }
+  .narrow .note.l { left:0; right:0; margin:0 auto; width:min(90vw,560px); top:calc(var(--head) + 40px + var(--P) + var(--K) + 14px); height:auto; font-size:15px; line-height:1.45; }
+  .narrow .note h2 { font-size:18px; margin-bottom:4px; }
+  .narrow .piece .facts { display:grid; grid-template-columns:auto auto; gap:10px 32px; margin-top:22px; text-align:left; font-size:15px; } .narrow .facts div + div { margin-top:0; }
+  @media (min-width:761px) and (orientation:landscape) { .narrow .piece .facts { grid-template-columns:repeat(4,auto); gap:24px; } .narrow .piece .about.about { max-width:68ch; } .narrow .prev { margin-bottom:10px; } .narrow .piece:has(h1) { align-content:start; } }
+  @media (max-height:800px) { .note { font-size:15px; line-height:1.5; } .note .facts div + div { margin-top:9px; } .note .facts :is(dt,dd) { line-height:1.4; } }
+  .piece .block.shot { padding:0; background:none; object-fit:cover; border:0; } .piece video.shot, .piece iframe.shot { background:#000; }
+  .piece .block.film { background-size:cover; background-position:center; } .film span { background:var(--light); color:var(--ink); font-size:16px; font-weight:600; padding:12px 24px; border-radius:6px; } .film:hover span { background:#fff; }
+
+  /* ── TODAS LAS PIEZAS: la pared ── */
+  .has-wall { --wall:0; -webkit-mask-image:linear-gradient(rgb(0 0 0/calc(1 - var(--wall))) calc(var(--head) + 32px), #000 calc(var(--head) + 60px) calc(100% - var(--W)*.16), rgb(0 0 0/calc(1 - var(--wall))) calc(100% - var(--W)*.07)); mask-image:linear-gradient(rgb(0 0 0/calc(1 - var(--wall))) calc(var(--head) + 32px), #000 calc(var(--head) + 60px) calc(100% - var(--W)*.16), rgb(0 0 0/calc(1 - var(--wall))) calc(100% - var(--W)*.07)); }
+  .wall { position:relative; width:min(92vw,1500px); margin:0 auto; padding:9svh 0 calc(var(--W)*.11 + 34svh); text-align:center; }
+  .wall h2 { font-size:clamp(28px,3.4vw,46px); letter-spacing:-.025em; line-height:1.1; } .wall > p { font-size:15px; line-height:1.5; margin:8px 0 34px; }
+  .tiles { position:relative; }
+  button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+  .tile { position:absolute; left:0; top:0; transform-origin:50% 100%; box-shadow:0 12px 28px -6px #0009; cursor:zoom-in; will-change:transform,opacity; }
+  .tile img { display:block; width:100%; height:100%; } .tile:hover img { filter:brightness(1.08); }
+  .wall .next { top:auto; bottom:calc(var(--W)*.11 + 10svh); }
+
+  /* imagen ampliada */
+  body:has(#zoom[open]) :is(header, .bar) { visibility:hidden; }
+  #zoom { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; border:0; background:none; color:var(--light); overflow:hidden; font-size:14px; }
+  #zoom::backdrop { background:none; } #zoomShade { position:absolute; inset:0; background:#140c07ec; }
+  #zoomImg { position:absolute; transform-origin:0 0; cursor:zoom-out; box-shadow:0 30px 80px #000a; }
+  #zoom .top { position:absolute; top:0; left:28px; right:28px; height:var(--head); display:flex; justify-content:space-between; align-items:center; }
+  #zoom .top button { padding:10px 0; text-decoration:underline; text-underline-offset:4px; }
+  #zoom .go-to { position:absolute; top:50%; width:56px; height:88px; margin-top:-44px; font-size:30px; line-height:1; } #zoomPrev { left:12px; } #zoomNext { right:12px; }
+  #zoom .go-to:hover { background:#ffffff14; border-radius:6px; }
+
+  .next { position:absolute; left:50%; top:calc(var(--head) + 40px + var(--H) + 9px); transform:translateX(-50%); white-space:nowrap; font-size:15px; padding:5px 12px; }
+  .prev { font-size:15px; padding:5px 12px; margin-bottom:22px; } .prev b { text-decoration:underline; text-underline-offset:4px; } .prev:hover b { text-decoration-thickness:2px; }
+  .next b { text-decoration:underline; text-underline-offset:4px; }
+  .next:hover b { text-decoration-thickness:2px; }
+  .bar { color:var(--light); position:absolute; z-index:2; top:var(--head); left:28px; right:28px; display:flex; justify-content:space-between; font-size:14px; pointer-events:none; }
+  .bar a { pointer-events:auto; padding:6px 0; text-decoration:underline; text-underline-offset:4px; }
+  .bar span { padding:6px 0; }
+  .block { background:#cfcfcf; display:grid; place-items:center; color:var(--soft); font-size:14px; margin-bottom:12px; text-align:center; padding:12px; }
+
+  @media (max-height:800px) { .flow { --a:calc(var(--head) + 38px); --b:58px; --x:142px; } .flow h1 { font-size:18px; } .go { margin-top:9px; } .go a { padding:5px 14px; } .years span { padding-top:11px; } .job h2 { font-size:21px; } .job p { font-size:14px; line-height:20px; margin-top:4px; } }
+
+  @media (max-height:800px) and (min-width:761px) and (min-aspect-ratio:3/2) { .flow { --a:calc(var(--head) + 10px); } .flow h1 { clip-path:inset(50%); } }   /* poca altura: el título ya está subrayado arriba */
+
+  /* ── MÓVIL: la funda se abre hacia arriba ── */
+  @media (max-width:760px), (orientation:portrait) {
+    :root { --W:min(118vw,70svh); --img:url(/rebrand/assets/web/habitacion-vertical.webp); --iw:1.14983; --ih:2.16217; --S:min(92vw,calc((100svh - var(--head) - 24px)/2)); }
+    header { padding:0 16px; } header nav { gap:clamp(8px,3.4vw,14px); } header { font-size:clamp(12.5px,3.75vw,14px); }
+    .panel.front { transform-origin:center top; }
+    .cover { align-items:center; text-align:center; } .cover strong { font-size:calc(var(--S)*.08); }   /* a pantalla completa solo se ve el 45% central */
+    .in-left { transform:rotateX(180deg); box-shadow:none; }
+    .bar { left:16px; right:16px; }
+    .tracks.list a { padding:10px 0; } .sides { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:16px; } .sides a { padding:9px 0; white-space:nowrap; }
+    #form { grid-template-columns:1fr; } .foto { width:38%; margin-left:14px; }
+    .flow { --t:min(90vw,560px); --b:60px; --x:200px; } .go { gap:6px; } .go a { padding:6px 14px; } .go a + a, .go a:has(+ a) { padding:6px 9px; font-size:13px; }
+    .camera .marco.marco { transform:none; } .peluche { display:none; }
+    .marco { --F:calc(var(--W)*.18); left:calc(1vw - var(--F)*.2); bottom:calc(var(--W)*.3262); height:calc(var(--F)*.86); }
+    .wall > p { margin-bottom:24px; } #zoom .top { left:16px; right:16px; } #zoom .go-to { top:auto; bottom:14px; margin:0; height:56px; }
+    .piece .block { height:auto; width:min(100%, var(--P)*var(--r)); max-height:var(--P); }
+  }
+  /* móviles bajitos: la entrada se compacta para no pisar el retrato */
+  @media (max-width:760px) and (max-height:740px) { .piece:has(h1) { align-content:start; } .prev { margin-bottom:8px; } .piece h1 { font-size:36px !important; } .piece:has(h1) p { font-size:15px; line-height:1.4; margin-top:10px; } .narrow .piece .about.about { font-size:14px; margin-top:8px; } .narrow .piece .facts { margin-top:14px; gap:6px 24px; font-size:14px; } .narrow .piece .facts dt { font-size:13px; } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } .camera, .marco, .peluche { transition:none; } .tracks a { transition:none; } }
+</style>
+</head>
+<body>
+<div id="loader"><div class="lock"><svg xmlns="http://www.w3.org/2000/svg" class="cabra-loader" viewBox="50 90 1320 1050" role="img" aria-label="Cargando">
+  <style>
+    .cabra-loader path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: var(--cabra-trazo, 18);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1 2;
+      animation: cabra-trazo var(--cabra-duracion, 3.4s) infinite;
+    }
+    @keyframes cabra-trazo {
+      0%   { stroke-dashoffset: 1;  animation-timing-function: cubic-bezier(.45,0,.55,1); }
+      44%  { stroke-dashoffset: 0; }
+      56%  { stroke-dashoffset: 0;  animation-timing-function: cubic-bezier(.45,0,.55,1); }
+      100% { stroke-dashoffset: -1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cabra-loader path { animation: none; stroke-dasharray: none; }
+    }
+  </style>
+  <path pathLength="1" d="M710,383 C703,382 677,382 668,377 C659,372 662,372 655,355 C648,338 641,303 625,275 C609,247 584,208 560,185 C536,162 513,147 480,135 C447,123 398,113 360,113 C322,113 282,122 250,135 C218,148 190,166 165,190 C140,214 118,245 102,280 C86,315 75,363 71,400 C67,437 70,468 76,500 C82,532 92,562 108,590 C124,618 149,646 170,668 C191,690 219,715 235,724 C251,733 262,722 268,722 C267,719 270,712 262,702 C254,692 232,679 218,660 C204,641 186,617 175,590 C164,563 157,530 155,500 C153,470 154,439 163,410 C172,381 190,349 208,328 C226,307 252,292 272,284 C292,276 307,275 330,277 C353,279 385,284 408,298 C431,312 453,336 468,358 C483,380 493,406 500,428 C507,450 510,477 509,492 C508,507 502,515 495,519 C488,523 471,516 466,515 C455,509 424,489 400,480 C376,471 345,464 320,463 C295,462 263,471 252,473 C251,477 244,482 247,495 C250,508 258,530 272,548 C286,566 308,589 330,603 C352,617 380,626 405,630 C430,634 469,625 482,624 C484,628 493,637 494,650 C495,663 489,681 490,700 C491,719 492,744 498,765 C504,786 517,807 528,828 C539,849 554,866 565,892 C576,918 582,954 595,985 C608,1016 627,1054 640,1075 C653,1096 663,1105 675,1112 C687,1119 704,1116 710,1117 C716,1116 733,1119 745,1112 C757,1105 767,1096 780,1075 C793,1054 812,1016 825,985 C838,954 844,918 855,892 C866,866 881,849 892,828 C903,807 916,786 922,765 C928,744 929,719 930,700 C931,681 925,663 926,650 C927,637 936,628 938,624 C951,625 990,634 1015,630 C1040,626 1068,617 1090,603 C1112,589 1134,566 1148,548 C1162,530 1170,508 1173,495 C1176,482 1169,477 1168,473 C1157,471 1125,462 1100,463 C1075,464 1044,471 1020,480 C996,489 965,509 954,515 C949,516 932,523 925,519 C918,515 912,507 911,492 C910,477 913,450 920,428 C927,406 937,380 952,358 C967,336 989,312 1012,298 C1035,284 1067,279 1090,277 C1113,275 1128,276 1148,284 C1168,292 1194,307 1212,328 C1230,349 1248,381 1257,410 C1266,439 1267,470 1265,500 C1263,530 1256,563 1245,590 C1234,617 1216,641 1202,660 C1188,679 1166,692 1158,702 C1150,712 1153,719 1152,722 C1158,722 1169,733 1185,724 C1201,715 1229,690 1250,668 C1271,646 1296,618 1312,590 C1328,562 1338,532 1344,500 C1350,468 1353,437 1349,400 C1345,363 1334,315 1318,280 C1302,245 1280,214 1255,190 C1230,166 1202,148 1170,135 C1138,122 1098,113 1060,113 C1022,113 973,123 940,135 C907,147 884,162 860,185 C836,208 811,247 795,275 C779,303 772,338 765,355 C758,372 761,372 752,377 C743,382 717,382 710,383 Z Z"/>
+</svg><div class="name" aria-hidden="true"><b>JORGE<br>CABRERA</b></div></div></div>
+<script>
+/* Espera a que la web cargue y la cabra se dibuje VUELTAS veces (cada dibujo termina al 44 % de su bucle: 1 = 1,5 s). Si la carga tarda, el bucle sigue; a los 10 s se va igualmente.
+   Después la cabra se aparta, sale el nombre y se funde con la web. No depende de GSAP ni de la portada */
+const VUELTAS = 1, READ = 750;                          // READ: milisegundos que el nombre se queda quieto
+const entered = new Promise(go => {
+  const root = document.documentElement, box = document.getElementById('loader'), wait = ms => new Promise(ok => setTimeout(ok, ms));
+  if (!root.classList.contains('loading')) { box.remove(); go(); return; }
+  let leaving = false;
+  const fade = () => { box.classList.add('out'); root.classList.remove('loading'); setTimeout(() => box.remove(), 750); go(); };
+  const goat = box.querySelector('path'), line = goat.getAnimations()[0];
+  const drawn = line ? line.ready.then(() => wait(line.effect.getComputedTiming().duration*(VUELTAS - 1 + .44) - line.currentTime)) : 0;
+  Promise.all([drawn, new Promise(ok => addEventListener('load', ok))]).then(async () => {
+    if (leaving) return; leaving = true;
+    if (line) {                                          // con animaciones reducidas, directo al fundido
+      const off = parseFloat(getComputedStyle(goat).strokeDashoffset), t = Math.abs(off)*600;      // si la pilla a medio dibujar, se completa
+      goat.style.animation = 'none'; goat.style.strokeDashoffset = off; goat.getBoundingClientRect();
+      goat.style.transition = `stroke-dashoffset ${t}ms ease-out`; goat.style.strokeDashoffset = 0;
+      await wait(t + 120); box.classList.add('open'); await wait(950 + READ);
+    }
+    fade();
+  });
+  setTimeout(() => { if (!leaving) { leaving = true; fade(); } }, 10000);
+});
+</script>
+<header>
+  <a href="#/" id="home" aria-label="Jorge Cabrera, inicio"><svg viewBox="46 89 1328 1052" aria-hidden="true"><path d="M710,383 C703,382 677,382 668,377 C659,372 662,372 655,355 C648,338 641,303 625,275 C609,247 584,208 560,185 C536,162 513,147 480,135 C447,123 398,113 360,113 C322,113 282,122 250,135 C218,148 190,166 165,190 C140,214 118,245 102,280 C86,315 75,363 71,400 C67,437 70,468 76,500 C82,532 92,562 108,590 C124,618 149,646 170,668 C191,690 219,715 235,724 C251,733 262,722 268,722 C267,719 270,712 262,702 C254,692 232,679 218,660 C204,641 186,617 175,590 C164,563 157,530 155,500 C153,470 154,439 163,410 C172,381 190,349 208,328 C226,307 252,292 272,284 C292,276 307,275 330,277 C353,279 385,284 408,298 C431,312 453,336 468,358 C483,380 493,406 500,428 C507,450 510,477 509,492 C508,507 502,515 495,519 C488,523 471,516 466,515 C455,509 424,489 400,480 C376,471 345,464 320,463 C295,462 263,471 252,473 C251,477 244,482 247,495 C250,508 258,530 272,548 C286,566 308,589 330,603 C352,617 380,626 405,630 C430,634 469,625 482,624 C484,628 493,637 494,650 C495,663 489,681 490,700 C491,719 492,744 498,765 C504,786 517,807 528,828 C539,849 554,866 565,892 C576,918 582,954 595,985 C608,1016 627,1054 640,1075 C653,1096 663,1105 675,1112 C687,1119 704,1116 710,1117 C716,1116 733,1119 745,1112 C757,1105 767,1096 780,1075 C793,1054 812,1016 825,985 C838,954 844,918 855,892 C866,866 881,849 892,828 C903,807 916,786 922,765 C928,744 929,719 930,700 C931,681 925,663 926,650 C927,637 936,628 938,624 C951,625 990,634 1015,630 C1040,626 1068,617 1090,603 C1112,589 1134,566 1148,548 C1162,530 1170,508 1173,495 C1176,482 1169,477 1168,473 C1157,471 1125,462 1100,463 C1075,464 1044,471 1020,480 C996,489 965,509 954,515 C949,516 932,523 925,519 C918,515 912,507 911,492 C910,477 913,450 920,428 C927,406 937,380 952,358 C967,336 989,312 1012,298 C1035,284 1067,279 1090,277 C1113,275 1128,276 1148,284 C1168,292 1194,307 1212,328 C1230,349 1248,381 1257,410 C1266,439 1267,470 1265,500 C1263,530 1256,563 1245,590 C1234,617 1216,641 1202,660 C1188,679 1166,692 1158,702 C1150,712 1153,719 1152,722 C1158,722 1169,733 1185,724 C1201,715 1229,690 1250,668 C1271,646 1296,618 1312,590 C1328,562 1338,532 1344,500 C1350,468 1353,437 1349,400 C1345,363 1334,315 1318,280 C1302,245 1280,214 1255,190 C1230,166 1202,148 1170,135 C1138,122 1098,113 1060,113 C1022,113 973,123 940,135 C907,147 884,162 860,185 C836,208 811,247 795,275 C779,303 772,338 765,355 C758,372 761,372 752,377 C743,382 717,382 710,383 Z Z" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <nav aria-label="Principal">
+    <a href="#/proyectos">Proyectos</a>
+    <a href="#/sobre-mi">Sobre mí</a>
+    <a href="#/experiencia">Experiencia</a>
+    <a href="#/contacto">Contacto</a>
+  </nav>
+</header>
+
+<div id="intro"></div>
+
+<div id="scene" aria-hidden="true"><div class="camera" id="camera"><div class="room"></div><div class="marco" id="marco"><div class="peluche"></div></div><canvas class="arm" id="arm"></canvas></div></div>
+
+<main class="stage" id="stage">
+  <div class="book" id="book">
+    <div class="spine"></div><div class="edge"></div>
+    <div class="panel" id="backPanel">
+      <div class="face in-right"><div class="page" id="page"></div></div>
+      <div class="face rear">
+        <span class="tag">Contraportada</span>
+        <ol><li>1. Proyectos</li><li>2. Sobre mí</li><li>3. Experiencia</li><li>4. Contacto</li></ol>
+        <span class="tag">Créditos, código de barras, sello</span>
+      </div>
+    </div>
+    <div class="panel front" id="front">
+      <div class="face cover">
+        <span class="tag">Portada</span><strong>JORGE<br>CABRERA<small>Diseñador multimedia</small></strong><span class="tag">Zaragoza</span>
+      </div>
+      <div class="face in-left">
+        <div class="disc-cast" id="discCast"></div>
+        <div class="disc" id="disc">
+          <div class="rim"></div>
+          <div class="side a"><div class="label"><b></b><span></span></div></div>
+          <div class="side b"><div class="label"><b></b><span></span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint">Haz scroll para abrirlo</p>
+</main>
+
+<section id="player" aria-label="Proyecto">
+  <div class="rig" id="rig">
+  <div class="deck" id="deck">
+    <div class="disc-shadow" id="discShadow"></div>
+    <div class="deck-disc" id="deckDisc"><div class="turn" id="turn"><div class="side dorso"><div class="label"><b></b><span></span></div></div><div class="spin"><div class="side"><div class="label"><b id="deckNum"></b><span id="deckName"></span></div></div></div></div></div>
+  </div>
+  <div class="spindle" id="spindle"></div>
+  </div>
+  <article id="content" tabindex="-1"></article>
+  <div class="bar"><a href="#/proyectos" id="eject">← Sacar el disco</a><span id="count"></span></div>
+</section>
+
+<dialog id="zoom" aria-label="Imagen ampliada"><div id="zoomShade"></div><img id="zoomImg" alt="">
+  <div class="top"><span id="zoomCount" aria-live="polite"></span><button id="zoomClose">Cerrar</button></div>
+  <button class="go-to" id="zoomPrev" aria-label="Imagen anterior">←</button><button class="go-to" id="zoomNext" aria-label="Imagen siguiente">→</button></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const D = s => reduce ? 0.001 : s;
+
+/* ── CONTENIDO ── */
+const catalog = {
+  'depropio':['DEPROPIO','Festival'], 'pena-fragatina':['Peña Fragatina','Club'], 'beyond-reality':['Beyond Reality','Videojuego'], 'torneo-f7':['Torneo F7','Evento'], 'mvp-academy':['MVP Academy','Academia'],
+  'freelance':['Diseño freelance','Encargos'], 'ikea':['Proyecto IKEA','Anuncio'], 'bagon':['Bagon','Personaje 3D'], 'portfolio':['Portfolio 2026','Web']
+};
+/* Una sola lista. Cuando haya muchos más, cada disciplina puede ser una cara: basta con añadir aquí [nombre, [proyectos]] */
+const sides = [
+  ['Proyectos', ['depropio','pena-fragatina','beyond-reality','torneo-f7','mvp-academy','freelance','ikea','bagon','portfolio']]
+].map(([name, tracks], i) => ({ name, tracks, letter:'BCDEFG'[i] }));
+const sideUrl = i => i > 0 ? '#/proyectos/cara-'+sides[i].letter.toLowerCase() : '#/proyectos';
+const listPage = i => `${back}<h2 class="tight" tabindex="-1">Proyectos</h2>${sides.length > 1 ? `<nav class="sides" aria-label="Disciplinas">${sides.map((x, j) => `<a href="${sideUrl(j)}"${j === i ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}</nav>` : ''}
+  <ol class="tracks list">${sides[i].tracks.map((t, j) => `<li><a href="#/proyectos/${t}" data-code="${sides[i].letter}${j+1}">${catalog[t][0]}<span>${catalog[t][1]}<i>${sides[i].letter}${j+1}</i></span></a></li>`).join('')}</ol>`;
+const back = '<a class="back" href="#/">← Volver al menú</a>';
+const skills = [
+  ['Identidad y branding','Sistemas de marca, dirección de arte y aplicación en cualquier soporte: digital, textil o impreso.','Illustrator, Photoshop, InDesign'],
+  ['Motion y vídeo','Animación de marca, gráficos de partido animados, edición y postproducción.','After Effects, Premiere Pro'],
+  ['Producto y UX','Interfaces para software industrial y prototipado de producto digital.','Figma'],
+  ['IA generativa aplicada','Un proceso de producción con IA dentro de proyectos reales: vídeo, imagen, audio y código.','Veo, Magnific, Suno, Gemini, Claude Code'],
+  ['Formación en 3D','Personaje, producto y entornos VR. Una base técnica que me permite entenderme con equipos 3D.','Maya, ZBrush, Substance Painter, Blender, Unity']
+];
+const pages = {
+  '': `<h2 tabindex="-1">Menú</h2><ol class="tracks big">
+    <li><a href="#/proyectos" data-code="A1">Proyectos<span>A1</span></a></li><li><a href="#/sobre-mi" data-code="A2">Sobre mí<span>A2</span></a></li>
+    <li><a href="#/experiencia" data-code="A3">Experiencia<span>A3</span></a></li><li><a href="#/contacto" data-code="A4">Contacto<span>A4</span></a></li></ol>`,
+  'proyectos': null,
+  'sobre-mi': `${back}<h2 tabindex="-1">Sobre mí</h2><img class="foto" src="/rebrand/assets/web/foto.webp" alt="Jorge Cabrera">
+    <p>Soy diseñador multimedia en Zaragoza. Desde 2021 llevo la identidad y la comunicación visual de Peña Fragatina, un club de fútbol aragonés. Desde marzo de 2026 formo parte del equipo de Comunicación de hiberus, donde produzco contenido multimedia para campañas internas y externas.</p>
+    <p>Mi terreno es el branding con carácter: marcas para deporte y cultura que funcionan igual en una camiseta, en un cartel o en una animación de logo. A eso le sumo un proceso con IA generativa con el que produzco vídeo, audio e imagen que antes habrían necesitado un equipo entero.</p>
+    <h3>Lo que hago</h3><dl class="skills">${skills.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<span>${c}</span></dd></div>`).join('')}</dl>
+    <h3>He trabajado con</h3><ul class="logos">${[['hiberus','hiberus'],['acbp','ACBP'],['pena','Peña Fragatina'],['mvp','MVP Academy']].map(([f, n]) => `<li><img src="/rebrand/assets/web/logo-${f}.png" alt="${n}"></li>`).join('')}</ul>`,
+  'experiencia': null,                                  // no vive en la solapa: suena en el tocadiscos
+  'contacto': `${back}<h2 tabindex="-1">Contacto</h2><p>Disponible para proyectos, colaboraciones y nuevas oportunidades.</p>
+    <form id="form" action="https://formspree.io/f/xeewprjy" method="POST"><label>Nombre<input type="text" name="name" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label>
+    <label class="wide">¿Qué tienes en mente?<textarea name="message" rows="4" required></textarea></label><button>Enviar</button><small>Al enviar aceptas la <a href="/privacidad.html">política de privacidad</a>.</small><p class="wide error" role="alert"></p></form>
+    <ul class="links"><li><a href="mailto:jcabreracarrasquer@gmail.com">jcabreracarrasquer@gmail.com</a></li><li><a href="https://www.linkedin.com/in/jorge-cabrera-carrasquer-6bb2b6380" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://www.instagram.com/jcabreradesign/" target="_blank" rel="noopener">Instagram</a></li><li>Zaragoza, Aragón</li></ul>`
+};
+/* De ahora hacia atrás. Color y logo de cada single, provisionales. work: proyectos que se abren desde ahí */
+const jobs = [
+  { years:'2026 – hoy', when:'Marzo 2026 – Actualidad', role:'Diseñador Multimedia', where:'hiberus, Zaragoza', color:'#24506b', logo:'logo-hiberus.png',
+    text:'Contenido multimedia para campañas internas y externas dentro del equipo de Comunicación: vídeo, motion graphics y piezas gráficas para una de las principales tecnológicas de Aragón.' },
+  { years:'2024', when:'Julio – Agosto 2024', role:'Diseñador UX', where:'ACBP', color:'#3f4f3a', logo:'logo-acbp.png',
+    text:'Diseño de interfaces para software industrial. Prototipado en Figma y metodologías centradas en el operario que usa el programa cada día.' },
+  { years:'2022 – 2026', when:'2022 – 2026', role:'Grado en Diseño Digital y Tecnologías Multimedia', where:'CITM UPC, Terrassa', color:'#b07d2b', work:['depropio','beyond-reality','ikea','bagon'], name:'CITM',
+    text:'Diseño digital, 3D, UX/UI, vídeo, motion y programación. TFG: DEPROPIO, identidad de un festival de música de raíz aragonesa.' },
+  { years:'2021 – hoy', when:'2021 – Actualidad', role:'Diseñador Gráfico', where:'Fútbol Peña Fragatina', color:'#a3492a', work:['pena-fragatina','torneo-f7'], logo:'logo-pena.png',
+    text:'Responsable de toda la imagen del club: identidad visual, matchday graphics, material impreso y gestión gráfica de redes sociales. Cliente real y calendario semanal.' }
+];
+const goLinks = (j, hide='') => (j.work || []).map((w, i, all) => `<a href="#/proyectos/${w}"${hide}${all.length > 1 ? '' : ` aria-label="Ver trabajo de ${j.name || catalog[w][0]}"`}>${all.length > 1 ? catalog[w][0].replace('Proyecto ', '') : 'Ver trabajo'}</a>`).join('');
+/* Proyectos con contenido de verdad. shots: destacadas, en grande y con su frase. all: la pared (miniatura = orden, archivo original, proporción, descripción, ancho máximo).
+   about: un texto para todo el proyecto · phases: el texto cambia; from/to dicen entre qué imágenes. Vídeos: { poster } es archivo propio, { yt } es YouTube */
+const works = {
+  'depropio': {
+    lead:'La identidad completa de un festival de música aragonés.',
+    phases:[
+      { title:'El festival', from:1, to:1, text:'Un festival de música urbana y alternativa creado desde cero como Trabajo de Fin de Grado: el nombre, el logotipo y todo el sistema gráfico.' },
+      { title:'El cartel', from:2, to:3, text:'Bunbury, Amaral, Kase.O, Carolina Durante, Leiva o Marea junto a propuestas aragonesas como Ronda de Boltaña. La energía del directo, con raíz.' },
+      { title:'En la calle y en la mano', from:4, to:7, text:'Un mismo sistema que funciona en un post de Instagram, en una lona de edificio, en una marquesina o en la pulsera de quien entra.' }],
+    facts:[['Contexto','Trabajo de Fin de Grado, CITM UPC'],['Qué hice','Naming, identidad y dirección de arte'],['Alcance','Del cartel y la señalética al merchandising'],['Herramientas','Photoshop, Illustrator']],
+    shots:[['CartelV1.webp',1600/2263,'Cartel principal del festival.'],['Artistas/bunbury2.webp',4/5,'Cada artista confirmado tiene su anuncio.'],['Artistas/Amaral.webp',4/5,'La estrella del logotipo enmarca a cada grupo.'],['Lona Edificio.webp',1600/1067,'Lona para fachada.'],['MarquesinaBusBunbury.webp',1600/1067,'Publicidad en marquesina.'],['InstaNMockup.webp',200/139,'Venta de entradas por fases, en Instagram.'],['Tote1-web.webp',161/200,'Tote bag del merchandising.']],
+    base:'/assets/projects/DEPROPIO/', thumbs:'/rebrand/assets/web/depropio/',
+    all:[['CartelV1',1600/2263,'Cartel principal'],['Portada',5/4,'Logotipo del festival'],['Flyer',1600/1333,'Flyer'],['FlyerFuera',800/509,'Flyer desplegado'],['Banderas',1600/1067,'Banderas del festival'],['MapaFestival',1,'Mapa del festival'],['Horarios',5/4,'Horarios'],['Acreditación',1600/2133,'Acreditación de staff'],['PulseraRecargable1',25/17,'Pulsera recargable'],['PulserasPapel',4/3,'Pulseras de papel'],['PostersCalle',1600/1067,'Carteles en la calle'],['MarquesinaBusBunbury',1600/1067,'Marquesina de autobús'],['Lona Edificio',1600/1067,'Lona de edificio'],['Fence_Banner_Mockup_3',4/3,'Lona para valla'],['Cube_Banner_Mockup_1',4/3,'Tótem de bienvenida'],['Free_Sign_Mockup_1',4/3,'Señales del recinto'],['Artistas/bunbury2',4/5,'Artista confirmado: Bunbury'],['Artistas/Amaral',4/5,'Artista confirmado: Amaral'],['Artistas/KaseO22',4/5,'Artista confirmado: Kase.O'],['Artistas/Presentacion_Artista_Leiva',4/5,'Artista confirmado: Leiva'],['Artistas/Presentacion_Artista_CarolinaDurante',4/5,'Artista confirmado: Carolina Durante'],['Artistas/Presentacion_Artista_Marea',4/5,'Artista confirmado: Marea'],['Artistas/Presentacion_Artista_Mallacan',4/5,'Artista confirmado: Mallacán'],['Artistas/Presentacion_Artista_RondadeBoltana',4/5,'Artista confirmado: Ronda de Boltaña'],['Artistas/XoRai',4/5,'Artista confirmado: Ixo Rai'],['InstaNMockup',200/139,'Publicaciones de Instagram'],['Anuncios/Tickets1',1,'Entradas, fase 1 a la venta'],['Anuncios/Fase1AgotadaCasi',1,'Fase 1, 90 % vendido'],['Anuncios/Fase 2',1,'Entradas, fase 2 a la venta'],['Anuncios/Fase250%',1,'Fase 2, 50 % vendido'],['Anuncios/Fases',1,'Fases y precios'],['Cami1-web',161/200,'Camiseta'],['Gorro1-web',161/200,'Gorro'],['Gafas1-web',161/200,'Gafas'],['Tote1-web',161/200,'Tote bag'],['Vaso1-web',161/200,'Vaso'],['bandera1',800/993,'Bandera']]
+  },
+  'pena-fragatina': {
+    lead:'Posts y carteles para el fútbol de la Peña Fragatina.',
+    about:'Contenido gráfico para las redes de la sección de fútbol: partidos, victorias, fichajes y eventos. Tipografía de impacto, composición dinámica y recursos del propio fútbol, para que cada publicación tenga energía y se reconozca al instante.',
+    facts:[['Cliente','Peña Fragatina'],['Años','2021 – hoy'],['Qué hice','Posts, carteles y stories'],['Herramientas','Photoshop, Illustrator']],
+    shots:[['1.webp',4/5,'Cartel de próximo partido.'],['HugoSanchez.webp',4/5,'Un fichaje anunciado como un cromo.'],['PPlanaja.webp',4/5,'Cartel de partido con aspecto de teletexto.'],['11.webp',1,'Los rivales de la 25/26 y los kilómetros de la temporada.'],['12.webp',1,'Celebración del ascenso a Preferente.']],
+    base:'/assets/projects/fragatina/', thumbs:'/rebrand/assets/web/pena/',
+    all:[['HugoSanchez',4/5,'Fichaje de Hugo Sánchez'],['1',4/5,'Próximo partido, jornada 16'],['2',4/5,'Próximo partido, jornada 18'],['3',9/16,'Match day, jornada 9'],['4',1,'Próximo partido, ilustración'],['5',1,'Community managers'],['6',4/5,'Peña Fragatina contra Fraga'],['7',1,'Juntos, contra el Gurrea'],['8',4/5,'Calendario peñero 2025'],['9',1,'Despedida de Torri'],['10',4/5,'Partido con fondo de montaña'],['11',1,'Mapa de rivales 25/26'],['12',1,'Somos de Preferente'],['13',1,'Gracias, peñeros'],['14',1,'Próximo partido, jornada 12'],['15',4/5,'Próximo partido, jornada 25'],['16',4/5,'Próximo partido, jornada 22'],['AFICIÓN',16/9,'¡Vamos, Peña!'],['MequivsPeña',4/5,'Partido contra el Mequinenza'],['PeñaMequi',4/5,'Partido en La Estacada, jornada 26'],['PPlanaja',4/5,'Próximo partido, teletexto'],['DespedidaRodrigo',4/5,'Despedida de Rodrigo'],['Presentaciones',1,'Renovación']]
+  },
+  'beyond-reality': {
+    lead:'Un videojuego cooperativo sobre distinguir lo real de lo soñado.',
+    phases:[
+      { title:'El juego', from:1, to:2, text:'Hay que decidir si una habitación es real o un sueño. Una persona la explora; la otra no la ve y consulta el manual que dice cómo debería ser.' },
+      { title:'La trampa', from:3, to:4, text:'Seis objetos por sala y diez variantes de cada uno, cinco reales y cinco anómalas, que el juego combina de forma procedural. Se decide en un ascensor.' },
+      { title:'Mi parte', from:5, to:7, text:'Modelé todos los objetos del juego. En el equipo: Pablo Garcia (diseño), Pau Galy (Player 2) y Unai Fernández (programación).' }],
+    facts:[['Proyecto','Académico en grupo, CITM UPC'],['Mi rol','Modelado 3D de todos los objetos'],['Objetos','Billar, diana, dardos, estantería, reloj, cuadros y plantas'],['Herramientas','Unity, 3ds Max']],
+    shots:[['beyond.mp4',16/9,'Un recorrido por el juego.',{ poster:'captura.webp' }],['captura3.webp',16/9,'La sala que hay que juzgar.'],['Billar.webp',595/842,'El manual: cómo es un billar real y cómo uno anómalo.'],['captura5.webp',320/169,'El ascensor donde se toma la decisión.'],['BILLAR1.webp',16/9,'Mesa de billar.'],['estanteria1.webp',1,'Estantería, con sus libros y figuras.'],['DA2.webp',1,'Una de las variantes de la diana.']],
+    base:'/assets/projects/beyond/', thumbs:'/rebrand/assets/web/beyond/',
+    all:[['captura',1600/847,'Menú de inicio'],['captura1',16/9,'Consultando el manual'],['captura2',1600/847,'El despacho'],['captura3',16/9,'La sala de billar'],['captura4',16/9,'La sala, desde el otro lado'],['captura5',320/169,'El ascensor'],['BILLAR1',16/9,'Mesa de billar'],['estanteria1',1,'Estantería'],['estanteria2',1,'Estantería, otra variante'],['estanteria3',1,'Estantería, tercera variante'],['DA2',1,'Diana con símbolos'],['DA3',1,'Diana con palabras'],['DA4',1,'Diana con números'],['dardo2',16/9,'Dardo'],['RR4',1,'Reloj con números'],['RA3',1,'Reloj sin números'],['Billar',595/842,'Manual: el billar'],['Dardos',595/842,'Manual: los dardos'],['Reloj',595/842,'Manual: el reloj'],['Planta',595/842,'Manual: las plantas'],['Cuadro',595/842,'Manual: los cuadros'],['bREALITY',1,'Icono del juego',420],['LogoAlpha',1,'Logotipo del juego']]
+  },
+  'torneo-f7': {
+    lead:'La imagen del XXII Torneo de Fútbol 7 de la Peña Fragatina.',
+    about:'Contenido gráfico para seguir un torneo entero, de los horarios a la gran final. En cada jornada se publicaban partidos y clasificación con el mismo sistema visual, para que la afición no perdiera el hilo de la competición.',
+    facts:[['Cliente','Peña Fragatina'],['Qué hice','Jornadas, clasificaciones y eliminatorias'],['Dónde se vio','Instagram y WhatsApp'],['Herramientas','Photoshop, Illustrator']],
+    shots:[['posterhorarios.webp',4/5,'Portada para anunciar los horarios.'],['jornada1.webp',9/16,'Los partidos de cada jornada.'],['clasificacion7.webp',9/16,'La clasificación, actualizada tras cada jornada.'],['cuartos.webp',4/5,'El cuadro de cuartos de final.'],['helados.webp',620/877,'También los avisos del recinto.']],
+    base:'/assets/projects/torneoF7/', thumbs:'/rebrand/assets/web/torneo/',
+    all:[['posterhorarios',4/5,'Portada de horarios'],['equipos',9/16,'Equipos del torneo'],['horarios',4/5,'Calendario completo'],['jornada1',9/16,'Jornada 1'],['jornada2',9/16,'Jornada 2'],['jornadas3',9/16,'Jornada 3'],['jornadas4',9/16,'Jornada 4'],['jornadas6',9/16,'Jornada 6'],['jornadas7',9/16,'Jornada 7'],['clasificacion1',9/16,'Clasificación, jornada 1'],['clasificacion2',9/16,'Clasificación, jornada 2'],['clasificacion3',9/16,'Clasificación, jornada 3'],['clasificacion4',9/16,'Clasificación, jornada 4'],['clasificacion6',9/16,'Clasificación, jornada 6'],['clasificacion7',9/16,'Clasificación, jornada 7'],['horariosfinales',4/5,'Portada de las finales'],['cuartos',4/5,'Cuartos de final'],['semis',4/5,'Semifinales'],['finales',4/5,'Finales'],['barra',4/5,'La barra del torneo'],['descanso',9/16,'Jornada de descanso'],['descansoesp',9/16,'Descanso, con España'],['tinto',620/877,'Tinto de verano'],['helados',620/877,'Helados gratis']]
+  },
+  'mvp-academy': {
+    lead:'Redes y camisetas para una academia de fútbol.',
+    about:'MVP Academy es una academia de tecnificación centrada en el desarrollo de cada futbolista. Diseñé piezas para sus redes y material de marca: naranja, rojo y tipografía de impacto para conectar con un público joven y deportista.',
+    facts:[['Cliente','MVP Academy'],['Qué hice','Posts, carteles y camisetas'],['Canal','Instagram, @mvp_academy23'],['Herramientas','Photoshop, Illustrator']],
+    shots:[['cartelv2.webp',4/5,'Cartel de captación.'],['v1.webp',4/5,'Campaña de entrenamiento de verano.'],['mvp1_05.webp',1,'Post para abrir inscripciones.'],['camisetaMVPv1.webp',4/5,'Camiseta de la academia.'],['camisetasPercha.webp',4/5,'Las camisetas, ya colgadas.'],['portada.webp',1,'Fondo de marca con el logotipo.']],
+    base:'/assets/projects/mvp/'
+  },
+  'freelance': {
+    lead:'Encargos y piezas propias, casi siempre de fútbol.',
+    about:'Diseños para redes hechos por mi cuenta: recorte del jugador, capas de color y tipografía con fuerza, para que la pieza destaque al pasar el dedo. El objetivo es que se vea de nivel aunque el encargo sea pequeño.',
+    facts:[['Para quién','Peñas, equipos locales y particulares'],['Qué hice','Posts de partido, fichas de jugador, fichajes y carteles'],['Técnicas','Recorte, composición y color'],['Herramientas','Photoshop, Illustrator']],
+    shots:[['lamine.webp',4/5,'Lamine Yamal.'],['francho.webp',1,'Francho Serrano, Real Zaragoza.'],['zgzalbacete.webp',4/5,'Origen aragonés: Zaragoza contra Albacete.'],['v2.webp',1,'Bienvenida a un nuevo entrenador.'],['ejemplo3.webp',5/7,'Cartel de las Fiestas del Pilar de Fraga.']],
+    base:'/assets/projects/otros/', thumbs:'/rebrand/assets/web/otros/',
+    all:[['lamine',4/5,'Lamine Yamal'],['neymar',1,'Neymar'],['quevedo',1600/2263,'Quevedo, cartel de disco'],['danisefe',400/711,'Próximo partido en La Estacada'],['matchday',9/16,'Matchday, Zaragoza contra Tenerife'],['fichaje',4/5,'Real Zaragoza contra Eibar'],['golzgzhuesca',5/4,'Gol y clasificación, Zaragoza contra Huesca'],['leganes',1,'Matchday, Real Madrid contra Leganés'],['racing',4/5,'Racing contra Zaragoza'],['zgzalbacete',4/5,'Origen aragonés, Zaragoza contra Albacete'],['francho',1,'Francho Serrano'],['v2',1,'Bienvenida a Pep Oriol'],['ejemplo3',5/7,'Fiestas del Pilar de Fraga 2023'],['camisantos',319/200,'Camiseta Santos']]
+  },
+  'ikea': {
+    lead:'Un anuncio de ficción con el lenguaje de IKEA.',
+    about:'Trabajo universitario en grupo, no vinculado con la marca. Hicimos todo el proceso, del concepto y el guion a la edición, para replicar su tono minimalista y cercano: sencillez, hogar y piezas 3D integradas con la imagen real.',
+    facts:[['Proyecto','Académico en grupo, CITM UPC'],['Mi rol','Diseño gráfico, 3D y edición'],['Formato','Anuncio audiovisual de ficción'],['Herramientas','Photoshop, Premiere, 3ds Max']],
+    shots:[['1.webp',16/9,'El anuncio completo.',{ yt:'kqduFN6LFmk' }],['2.webp',16/9,'Fotograma: el viaje en coche.'],['3.webp',16/9,'Fotograma: montar el mueble, juntos.'],['1.webp',16/9,'Fotograma: el recuerdo, en su sitio.'],['4.webp',2/3,'Cartel de la campaña.'],['5.webp',2/3,'Cartel de producto.'],['portada.webp',5/3,'Imagen de portada del proyecto.']],
+    base:'/assets/projects/ikea/'
+  },
+  'bagon': {
+    lead:'Un Pokémon llevado del dibujo al 3D, desde cero.',
+    about:'Bagon es un Pokémon de tipo dragón de la tercera generación. El reto era pasar unas proporciones nada realistas, pensadas para 2D, a un volumen creíble sin que dejara de reconocerse, y dar detalle a la superficie con su paleta original.',
+    facts:[['Proyecto','Académico, CITM UPC'],['Qué hice','Modelado, texturizado y render'],['Proceso','Referencias, blockout, detalle, UV, texturas, luz y render'],['Herramientas','3ds Max, ZBrush']],
+    shots:[['1.webp',1137/701,'Render con luz de exterior.'],['2.webp',801/517,'La malla, durante el modelado.'],['3.webp',1,'Mapa de color.'],['4.webp',1,'Mapa de normales, con el relieve.'],['RenderSubstance2.webp',8/5,'El modelo ya texturizado.'],['bagon.webp',8/5,'Render final en su entorno.']],
+    base:'/assets/projects/bagon/'
+  },
+  'portfolio': {
+    lead:'La versión anterior de esta web.',
+    about:'Diseñada en Figma desde cero, con investigación, wireframes y sistema visual, y desarrollada con Claude Code, sin plantillas. Lo que suele llevar días se hizo en horas. La IA no sustituyó el diseño: lo aceleró.',
+    facts:[['Año','2026'],['Mi rol','Diseño y desarrollo'],['Código','HTML, CSS y JavaScript'],['Herramientas','Figma, Claude Code, GSAP']],
+    shots:[['portfolio.mp4',16/9,'Un recorrido por la web.',{ poster:'cap1.webp' }],['wireframes.webp',467/541,'Primer wireframe en Figma.'],['wireframes1.webp',467/541,'El mismo wireframe, en oscuro.'],['cap1.webp',100/43,'Inicio.'],['cap2.webp',400/181,'Proyectos.'],['cap3.webp',800/363,'Herramientas.'],['cap4.webp',800/363,'Experiencia.'],['cap5.webp',1600/717,'Contacto.']],
+    base:'/assets/projects/portfolio/'
+  }
+};
+const titles = { 'proyectos':'Proyectos', 'sobre-mi':'Sobre mí', 'experiencia':'Experiencia', 'contacto':'Contacto' };
+
+/* ── APERTURA CON SCROLL ── */
+let intro;
+const vertical = '(max-width:760px), (orientation:portrait)';
+gsap.matchMedia().add({ v:vertical, h:`not all and (max-width:760px), not all and (orientation:portrait)` }, () => {
+  const v = matchMedia(vertical).matches, half = () => $('book').offsetWidth / 2;
+  gsap.set('#backPanel', { z:-5 });
+  gsap.set('#front', { z:5, rotationX:0, rotationY:0 });
+  gsap.set('#book', { x:0, y:0, rotationY:0 });
+  const fill = () => {                                  // escala para que la portada tape toda la pantalla
+    const S = $('book').offsetWidth;
+    return 1.01 * Math.max(innerWidth/S, 2*Math.max($('book').offsetTop + S/2, innerHeight - $('book').offsetTop - S/2)/S);
+  };
+  gsap.set('.in-left', { visibility:'hidden' });      // que el disco no se vea a través de la portada
+  intro = gsap.timeline({ defaults:{ ease:'none' }, scrollTrigger:{ trigger:'#intro', start:'top top', end:'bottom bottom', scrub:reduce ? true : .6, invalidateOnRefresh:true } })
+    .to('#hint', { autoAlpha:0, duration:.4 }, .1)
+    .fromTo('#book', { scale:fill }, { scale:1, duration:1.5, ease:'power2.inOut' }, 0)        // 1. se aleja
+    .to('#book', { rotationY:180, duration:2, ease:'power1.inOut' }, 1.9)                       // 2. gira
+    .to('#book', { rotationY:360, duration:2, ease:'power1.inOut' }, 4.4)
+    .set('.edge', { autoAlpha:0 }, 6.4)
+    .to('#front', v ? { rotationX:180, duration:2.4, ease:'power1.inOut' } : { rotationY:-180, duration:2.4, ease:'power1.inOut' }, 6.5)   // 3. se abre
+    .to('#book', v ? { y:half, duration:2.4, ease:'power1.inOut' } : { x:half, duration:2.4, ease:'power1.inOut' }, 6.5)
+    .set('.in-left', { visibility:'visible' }, 7.7)
+    .to({}, { duration:.5 }, 8.9);
+  intro.eventCallback('onUpdate', () => { $('page').inert = intro.progress() < .85; });
+  $('page').inert = intro.progress() < .85;
+  return () => { intro = null; };
+});
+const openSleeve = instant => {
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  if (!instant) return;
+  ScrollTrigger.update();
+  const st = intro.scrollTrigger, tween = st.getTween && st.getTween();
+  if (tween) tween.progress(1);
+  intro.progress(1);
+};
+
+/* ── BRAZO: secuencia de renders ──
+   0-6 se levanta del reposo · 7-20 gira en alto · 21-26 baja al surco · 26-89 recorre el disco · 90-121 se levanta desde 16 puntos del disco (dos alturas por punto) */
+const DOWN = 26, LAST = 89, UPS = 90;
+const arm = $('arm'), ink = arm.getContext('2d'), cells = [];
+let armF = 0, armA = 0, armB = 0, armK = 0;
+const near = i => { for (let d = 0; d < 122; d++) { if (cells[i-d]) return i-d; if (cells[i+d]) return i+d; } return -1; };
+/* postura [giro, elevación] de cada fotograma, igual que en 3d/arm.py */
+const LEN = .504, PX = .334, PY = -.2808, HIGH = .0433, RISE = 3.2, REST = 4.897, START = 16.0334, END = 39.3697;
+const soft = t => t*t*(3 - 2*t), mix = (a, b, t) => a + (b-a)*t;
+const poses = Array.from({ length:122 }, (_, i) => i < 7 ? [REST, RISE*soft(i/6)] : i < 21 ? [mix(REST, START, soft((i-6)/14)), RISE]
+  : i < 27 ? [START, RISE*(1 - soft((i-20)/6))] : i < UPS ? [mix(START, END, (i-DOWN)/63), 0] : [mix(START, END, ((i-UPS)>>1)/15), RISE*((i-UPS)%2 ? 1 : .45)]);
+/* dónde cae en el lienzo un punto del brazo: misma perspectiva que la escena */
+const spot = ([turn, lift], along, side) => {
+  const a = turn*Math.PI/180, e = lift*Math.PI/180, r = along*Math.cos(e), z = HIGH + along*Math.sin(e), c = Math.cos(75*Math.PI/180), n = Math.sin(75*Math.PI/180);
+  const x = PX - r*Math.sin(a) + side*Math.cos(a), y = PY + r*Math.cos(a) + side*Math.sin(a), k = 1.6916/(1.6916 - y*n - z*c);
+  return [(x*k + .07)/.67*arm.width, (.23 - .3588 + (y*c - z*n + .3588)*k)/.37*arm.height];
+};
+/* giro mínimo que lleva el fotograma f a la postura exacta: se pinta uno solo, siempre nítido */
+const aim = (f, to) => {
+  const A = [spot(f, 0, 0), spot(f, LEN, 0), spot(f, LEN*.6, .12)], B = [spot(to, 0, 0), spot(to, LEN, 0), spot(to, LEN*.6, .12)];
+  const ux = A[1][0]-A[0][0], uy = A[1][1]-A[0][1], vx = A[2][0]-A[0][0], vy = A[2][1]-A[0][1], q = ux*vy - uy*vx;
+  const row = d => { const u = B[1][d]-B[0][d], v = B[2][d]-B[0][d], m = (u*vy - v*uy)/q, w = (v*ux - u*vx)/q; return [m, w, B[0][d] - m*A[0][0] - w*A[0][1]]; };
+  const X = row(0), Y = row(1); ink.setTransform(X[0], Y[0], X[1], Y[1], X[2], Y[2]);
+};
+const drawArm = (a, b = a, k = 0) => {
+  armA = a; armB = b; armK = k;
+  const f = near(k < .5 ? a : b); if (f < 0) return;
+  const A = cells[near(a)], B = cells[near(b)], to = [mix(poses[a][0], poses[b][0], k), mix(poses[a][1], poses[b][1], k)];
+  ink.clearRect(0, 0, arm.width, arm.height); ink.imageSmoothingQuality = 'high';
+  aim(poses[f], to); ink.drawImage(cells[f].bmp, cells[f].x, cells[f].y); ink.setTransform(1, 0, 0, 1, 0, 0);
+  /* las sombras van debajo, en imágenes pequeñas estiradas */
+  ink.globalCompositeOperation = 'destination-over';
+  ink.globalAlpha = 1 - k; ink.drawImage(A.sh, 0, 0, arm.width, arm.height);
+  if (k > .004) { ink.globalAlpha = k; ink.drawImage(B.sh, 0, 0, arm.width, arm.height); }
+  ink.globalCompositeOperation = 'source-over'; ink.globalAlpha = 1;
+};
+const showArm = f => { armF = f; const i = Math.floor(f); drawArm(i, Math.min(LAST, i+1), f - i); };
+const ride = { at:0 };
+const runArm = (path, time, done) => { gsap.killTweensOf(ride); ride.at = 0;
+  if (path.length < 2) { drawArm(path[0]); if (done) done(); return; }
+  gsap.to(ride, { at:path.length - 1, duration:D(time), ease:'none', onComplete:done,
+    onUpdate:() => { const i = Math.min(path.length - 2, Math.floor(ride.at)); drawArm(path[i], path[i+1], ride.at - i); } }); };
+const span = (a, b) => Array.from({ length:Math.abs(b-a)+1 }, (_, i) => a + Math.sign(b-a)*i);
+fetch('/rebrand/assets/web/brazo.bin').then(x => x.arrayBuffer()).then(async buf => {
+  const n = new DataView(buf).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  arm.width = m.w; arm.height = m.h;
+  const pic = (at, len) => createImageBitmap(new Blob([new Uint8Array(buf, 4+n+at, len)], { type:'image/webp' }));
+  const load = async i => { const [at, len, x, y, sl] = m.f[i], [bmp, sh] = await Promise.all([pic(at, len), pic(at+len, sl)]); cells[i] = { x, y, bmp, sh }; };
+  await load(0); drawArm(armA, armB, armK);
+  for (let i = 1; i < m.f.length; i += 6) { await Promise.all(m.f.slice(i, i+6).map((_, j) => load(i+j))); if (!gsap.isTweening(ride)) drawArm(armA, armB, armK); }
+});
+const U = () => $('deck').offsetWidth;                  // W en píxeles
+const setHeights = () => gsap.set('#discShadow', { z:U()*.001 });
+setHeights();
+/* la sombra se cierra y el pivote asoma según lo cerca que esté el disco del plato */
+const contact = () => {
+  const up = gsap.getProperty('#disc','z')/$('book').offsetWidth, turn = Math.abs(Math.cos(gsap.getProperty('#disc','rotationY')*Math.PI/180));
+  $('discCast').style.opacity = (.5 - up*.55)*gsap.getProperty('#disc','opacity');
+  $('discCast').style.transform = `translate(${1 + up*16}%,${1.4 + up*26}%) scale(${Math.max(.1, turn)*(1 + up*.12)},${1 + up*.12})`;
+  const z = gsap.getProperty('#deckDisc','z'), rx = Math.abs(gsap.getProperty('#deckDisc','rotationX')), k = Math.min(1, Math.max(0, z)/(U()*.5));
+  $('discShadow').style.opacity = (1 - k)*(1 - rx/110)*.75;
+  const down = $('player').style.visibility === 'visible' && rx < 1 && z < U()*.02;
+  $('spindle').style.opacity = down ? 1 : 0;
+  if (down !== (arm.parentNode === $('rig'))) down ? $('rig').insertBefore(arm, $('spindle')) : $('camera').append(arm);   // con el disco puesto, el brazo va por encima; en el aire, por detrás
+};
+let armReady = false;
+const followScroll = () => { if (armReady) showArm(DOWN + (LAST-DOWN)*gsap.utils.clamp(0, 1, pieces.length > 1 ? pos/len : 0)); };
+/* cada pieza nace tumbada sobre el disco, se levanta y se va hacia arriba */
+let flow = null;                                        // los singles, cuando suena Experiencia
+const rack = { up:1 };                                  // 0: tumbados en el disco · 1: en su sitio
+let pieces = [], notes = [], nextLink, rise = 0, exit = 0, shown = '';
+let wall = null, len = 1, scrolled = 0;                  // wall: la pared de miniaturas · len: recorrido total · scrolled: píxeles de scroll
+/* al llegar a la pared la vista sube: habitación y tocadiscos bajan a la vez */
+const tilt = { v:0 }; let tiltBack = null;
+let fade = 1;                                           // el retrato se retira mientras pasan las miniaturas y vuelve al final
+const setTilt = v => { tilt.v = v; $('marco').style.opacity = v ? (1 - v*fade).toFixed(3) : ''; const t = v ? `translate3d(0,${(v*U()*.215).toFixed(1)}px,0)` : ''; $('scene').style.transform = $('rig').style.transform = t; };
+let goal = 0, pos = 0, glide = null;                    // goal: dónde está el scroll; pos: lo que se pinta, que lo sigue muy de cerca
+const STEP = .7;                                        // pantallas de scroll por pieza
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const put = (el, o, t) => { el.style.opacity = o; el.style.visibility = o > .001 ? '' : 'hidden'; el.style.transform = t; };
+
+/* medir solo al entrar o al cambiar el tamaño, nunca durante el scroll */
+const measure = () => {
+  if (!pieces.length) return;
+  const c = $('content'), show = c.querySelector('.show');
+  if (flow) { len = pieces.length - 1; const f = pieces[0]; flow.size = f.offsetWidth; rise = $('deck').offsetTop + $('deck').offsetHeight/2 - f.offsetTop - f.offsetHeight/2; return; }
+  c.classList.remove('narrow');
+  c.classList.toggle('narrow', c.querySelector('.note.r').offsetWidth < 190);
+  rise = $('deck').offsetTop + $('deck').offsetHeight/2 - show.offsetTop - show.offsetHeight/2;
+  exit = show.offsetHeight * 1.12;
+  len = pieces.length - 1;
+  if (wall) { layWall(); len = (c.scrollHeight - c.clientHeight)/(c.clientHeight*STEP); }
+};
+/* columnas: cada imagen conserva su formato y va a la columna más corta */
+const layWall = () => {
+  const w = wall.box.offsetWidth, n = w < 700 ? 2 : w < 1000 ? 4 : w < 1300 ? 5 : 6, gap = w < 700 ? 10 : 16, cw = (w - gap*(n-1))/n, ends = Array(n).fill(0);
+  for (const t of wall.tiles) {
+    const i = ends.indexOf(Math.min(...ends)); t.x = i*(cw + gap); t.y = ends[i]; t.w = cw; t.h = cw/t.ratio; ends[i] += t.h + gap; t.k = -1;
+    Object.assign(t.el.style, { left:t.x+'px', top:t.y+'px', width:cw+'px', height:t.h+'px' });
+  }
+  wall.box.style.height = Math.max(...ends) + 'px'; wall.w = w;
+  wall.top = wall.el.offsetTop + wall.box.offsetTop; wall.start = wall.el.offsetTop - $('content').clientHeight;
+};
+/* cada miniatura nace tumbada sobre el disco y se levanta mientras sube */
+const drawWall = () => {
+  const H = $('content').clientHeight, v = clamp01((scrolled - wall.start)/(H*.7)), e = v*v*(3 - 2*v), from = H - U()*.07, f = clamp01(((len - goal)*STEP - .06)*5);
+  if (!(tiltBack && tiltBack.isActive()) && (e !== tilt.v || f !== fade)) { fade = f; setTilt(e); $('content').style.setProperty('--wall', e.toFixed(3)); }
+  for (const t of wall.tiles) {
+    const k = reduce ? 1 : clamp01((from - (wall.top + t.y - scrolled))/(H*.34)); if (k === t.k) continue; t.k = k;
+    const g = (1 - k)**2; t.el.style.opacity = clamp01(k*3);
+    t.el.style.transform = g ? `perspective(1200px) translate3d(${((wall.w/2 - t.x - t.w/2)*.45*g).toFixed(1)}px,0,0) rotateX(${(72*g).toFixed(2)}deg) scale(${(1 - .35*g).toFixed(3)})` : 'none';
+  }
+};
+const drawFlow = () => {
+  const c = flow.size;
+  pieces.forEach((el, i) => {
+    const d = i - pos, a = Math.min(1, Math.abs(d)), e = a*a*(3 - 2*a), far = Math.max(0, Math.abs(d) - 1), sg = Math.sign(d);
+    const x = sg*c*(e*1.06 + far*.52), w = clamp01(rack.up*1.75 - i*.25), g = (1 - w)**3;          // g: cuánto le falta para levantarse del disco
+    put(el, clamp01((1 - g)*5)*clamp01(3.6 - Math.abs(d)), `translate3d(${(x*(1 - g)).toFixed(1)}px,${(rise*g).toFixed(1)}px,${(-c*(e*.42 + far*.1)).toFixed(1)}px) rotateX(${(TILT*g).toFixed(2)}deg) rotateY(${(-sg*e*56*(1 - g)).toFixed(2)}deg) scale(${(1 - .6*g).toFixed(3)})`);
+    el.mini.style.transform = `translate3d(${(30*(1 - e)*(1 - g)).toFixed(1)}%,0,-5px)`;             // el disco asoma del que está de frente
+    const on = clamp01(rack.up*4 - 3), T = flow.ticks[i], J = flow.texts[i];
+    put(T, on*(1 - .4*e), `translateX(${x.toFixed(1)}px)`);
+    put(J, on*clamp01(1 - (Math.abs(d) - .22)*3.8), `translateX(${reduce ? 0 : (d*90).toFixed(1)}px)`);
+  });
+  flow.line.style.opacity = clamp01(rack.up*4 - 2.6);
+  const t = Math.min(pieces.length, Math.round(pos) + 1) + ' / ' + pieces.length;
+  if (t !== shown) $('count').textContent = shown = t;
+  followScroll();
+};
+const draw = () => {
+  if (flow) return drawFlow();
+  const last = pieces.length - 1; if (wall) drawWall();
+  pieces.forEach((el, i) => {
+    const d = i - pos, a = clamp01((Math.abs(d) - .04) / .96), m = (a + a*a*(3 - 2*a)) / 2;      // sin parones: siempre avanza con el scroll
+    if (reduce) put(el, 1 - clamp01(a*2), 'none');
+    else if (d > 0) put(el, clamp01((1-m)*5), `translate3d(0,${(rise*m).toFixed(2)}px,0) rotateX(${(TILT*m).toFixed(2)}deg) scale(${(1 - .72*m).toFixed(4)})`);
+    else put(el, clamp01(wall && i === last ? 1 - (a - .1)*2.2 : (1-m)*2.4), `translate3d(0,${(-exit*m).toFixed(2)}px,0)`);
+    if (el.cap) el.cap.style.opacity = d > 0 ? clamp01(1 - m*3.5) : 1;                          // el pie aparece cuando la imagen ya está casi de pie
+    const off = m > .5; if (el.inert !== off) { el.inert = off; media(el, !off); }
+  });
+  for (const n of notes) {                               // visibles mientras dure su tramo de imágenes
+    const d = pos < n.from ? n.from - pos : pos > n.to ? pos - n.to : 0;
+    put(n.el, clamp01(1 - (d - .12)*2.2), `translate3d(0,${reduce ? 0 : ((pos < n.from ? 1 : -1)*Math.min(d, 1)*50).toFixed(2)}px,0)`);
+  }
+  if (nextLink) {
+    const o = clamp01(1 - (last - pos)*3);               // solo asoma en la última pieza
+    put(nextLink, o, 'translateX(-50%)'); if (nextLink.inert !== o < .5) nextLink.inert = o < .5;
+  }
+  const t = wall && pos > last + .6 ? wall.tiles.length + ' piezas' : Math.min(last, Math.round(pos)) + 1 + ' / ' + pieces.length;
+  if (t !== shown) $('count').textContent = shown = t;
+  followScroll();
+};
+const readGoal = () => { const c = $('content'); if (pieces.length) goal = (scrolled = c.scrollTop) / (c.clientHeight * STEP); };
+$('content').addEventListener('scroll', readGoal, { passive:true });
+gsap.ticker.add((time, dt) => {                          // suaviza los saltos de la rueda sin retrasar el gesto
+  if (pos === goal || !pieces.length) return;
+  pos = reduce || Math.abs(goal - pos) < .0005 ? goal : pos + (goal - pos)*(1 - Math.exp(-dt/80));
+  draw();
+});
+addEventListener('resize', () => {                       // al cambiar de tamaño sigues en el mismo punto
+  if (!pieces.length) return;
+  setHeights(); if (cur.project >= 0 && !(active && active.isActive())) gsap.set('#deckDisc', { z:landZ() });
+  const k = pieces.length - 1, part = goal > k ? (goal - k)/(len - k) : 0; let at = goal; stop(); measure();
+  if (part) at = k + part*(len - k);
+  $('content').scrollTop = scrolled = at * $('content').clientHeight * STEP; goal = pos = at; draw();
+});
+
+/* las flechas del teclado sí van de imagen en imagen; la rueda y el dedo, libres */
+const stop = () => { if (glide) glide.kill(); glide = null; };
+const goPiece = i => {
+  const c = $('content'), to = gsap.utils.clamp(0, len, i); stop();
+  glide = gsap.to(c, { scrollTop:to * c.clientHeight * STEP, duration:D(.6), ease:'power2.inOut', onComplete:() => { glide = null; } }); glide.to = to;
+};
+for (const t of ['wheel', 'touchstart']) $('content').addEventListener(t, stop, { passive:true });
+addEventListener('keydown', e => {
+  const step = { ArrowDown:1, ArrowRight:1, PageDown:1, ArrowUp:-1, ArrowLeft:-1, PageUp:-1 }[e.key];
+  if ($('zoom').open) return;
+  if (step && cur.project >= 0 && e.target.tagName !== 'VIDEO') { e.preventDefault(); goPiece((glide ? glide.to : Math.round(goal)) + step); }
+});
+const dropNeedle = () => { armF = 0; if (flow) gsap.to(rack, { up:1, duration:D(1.6), delay:D(.25), ease:'none', overwrite:true, onUpdate:draw }); runArm(span(0, DOWN), 1.25, () => { armReady = true; $('player').classList.add('playing'); followScroll(); }); };
+/* se levanta desde donde esté y vuelve a su sitio */
+const liftNeedle = () => {
+  quiet($('content'));
+  if (wall) { wall = null; tiltBack = gsap.to(tilt, { v:0, duration:D(.45), ease:'power2.inOut', onUpdate:() => setTilt(tilt.v) }); }
+  const i = Math.round((armF - DOWN)/(LAST - DOWN)*15), low = Math.round(armF);
+  $('player').classList.remove('playing');
+  if (armReady) runArm([low, UPS+2*i, UPS+2*i+1, ...span(i, 0).slice(1).map(j => UPS+2*j+1), ...span(20, 0)], .5 + i*.02);
+  else runArm(span(armB, 0), armB*.02 + .01);            // aún estaba bajando
+  armReady = false;
+};
+
+/* ── PROYECTO ── */
+let came = null;                                        // carátula desde la que se entró a un proyecto
+const backLabel = t => { const l = $('turn').querySelector('.dorso .label').children;
+  [l[0].textContent, l[1].textContent] = t.slug === 'experiencia' ? ['A3', 'Experiencia'] : [sides[t.side].letter + (t.project+1), catalog[t.slug][0]]; };
+/* al levantarse del plato, la galleta se endereza para poder leerla */
+const straighten = d => {
+  const a = $('turn').querySelector('.spin').getAnimations()[0]; if (!a) return;
+  const v = { a:(+a.currentTime || 0) % 4000 }; gsap.to(v, { a:v.a > 2000 ? 4000 : 0, duration:D(d), ease:'power2.inOut', onUpdate:() => { a.currentTime = v.a; } });
+};
+const setLabel = t => {
+  $('eject').textContent = t.slug !== 'experiencia' && came !== null ? '← Volver a Experiencia' : '← Sacar el disco';
+  if (t.slug === 'experiencia') { $('deckNum').textContent = 'A3'; $('deckName').textContent = 'Experiencia'; $('eject').href = '#/'; return; }
+  $('deckNum').textContent = sides[t.side].letter + (t.project+1); $('deckName').textContent = catalog[t.slug][0]; $('eject').href = came !== null ? '#/experiencia' : sideUrl(t.side); };
+const fillFlow = start => {
+  wall = null;
+  const c = $('content'), k = jobs.length - 1; stop(); c.className = '';
+  c.innerHTML = `<div class="track" style="height:${100 + k*STEP*100}%"><div class="pin"><div class="flow"><h1 tabindex="-1">Experiencia</h1>
+    <ol class="sr">${jobs.map(j => `<li>${j.role}. ${j.where}. ${j.when}. ${j.text}</li>`).join('')}</ol>
+    ${jobs.map((j, i) => `<div class="single${j.work ? '' : ' still'}" data-i="${i}" style="--k:${j.color}" aria-hidden="true"><i class="mini"></i><i class="lomo"></i><i class="lomo d"></i><div class="front">${j.logo ? `<img src="/rebrand/assets/web/${j.logo}" alt="">` : `<b>${j.name}</b>`}</div></div>`).join('')}
+    <div class="years" aria-hidden="true">${jobs.map((j, i) => `<span data-i="${i}">${j.years}</span>`).join('')}</div>
+    ${jobs.map(j => `<div class="job"><div aria-hidden="true"><h2>${j.role}</h2><p><b>${j.where}</b> · ${j.when}</p><p>${j.text}</p></div>${j.work ? `<div class="go">${goLinks(j)}</div>` : ''}</div>`).join('')}</div></div></div>`;
+  c.scrollTop = start * c.clientHeight * STEP; goal = pos = start; notes = []; nextLink = null; rack.up = reduce ? 1 : 0;
+  pieces = [...c.querySelectorAll('.single')]; pieces.forEach(el => { el.mini = el.querySelector('.mini'); });
+  flow = { size:0, ticks:[...c.querySelectorAll('.years span')], texts:[...c.querySelectorAll('.job')], line:c.querySelector('.years') };
+  measure(); draw();
+};
+$('content').addEventListener('click', e => { const el = flow && e.target.closest('[data-i]'); if (!el) return;
+  const i = +el.dataset.i, w = jobs[i].work;
+  if (el.className.startsWith('single') && w && Math.abs(i - pos) < .3) location.hash = '#/proyectos/'+w[0];          // la del centro entra; las de los lados vienen al centro
+  else goPiece(i); });
+/* con el dedo, la fila también se arrastra de lado */
+{ let x0 = null, s0 = 0, side = false, v = 0, lx = 0; const c = $('content');
+  c.addEventListener('touchstart', e => { x0 = lx = e.touches[0].clientX; c.y0 = e.touches[0].clientY; s0 = c.scrollTop; side = false; v = 0; }, { passive:true });
+  c.addEventListener('touchmove', e => {
+    if (!flow || x0 === null) return;
+    const x = e.touches[0].clientX, dx = x - x0, dy = e.touches[0].clientY - c.y0;
+    if (!side && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)*1.3) side = true;
+    if (side) { if (e.cancelable) e.preventDefault(); v = x - lx; lx = x; c.scrollTop = s0 - dx/flow.size*c.clientHeight*STEP; }
+  }, { passive:false });
+  c.addEventListener('touchend', () => { if (flow && side) goPiece(Math.round(c.scrollTop/(c.clientHeight*STEP) - Math.sign(v)*(Math.abs(v) > 3 ? .45 : 0))); x0 = null; side = false; });
+}
+/* vídeos: el propio se pone en marcha al llegar y se para al irse; el de YouTube no carga nada hasta que se pulsa */
+const filmHtml = (base, f, cap, film) => film.yt
+  ? `<button class="block shot film" data-yt="${film.yt}" aria-label="Ver vídeo: ${cap}" style="aspect-ratio:16/9;--r:16/9;background-image:url(${base + f})"><span>Ver el anuncio</span></button>`
+  : `<video class="block shot" src="/rebrand/assets/web/video/${f}" poster="${base + film.poster}" muted loop playsinline controls preload="none" aria-label="${cap}" style="aspect-ratio:16/9;--r:16/9"></video>`;
+const quiet = el => { for (const v of el.querySelectorAll('video')) v.pause(); for (const f of el.querySelectorAll('iframe')) f.replaceWith(f.was); };
+const media = (el, on) => { if (!on) return quiet(el); const v = el.querySelector('video'); if (v && !reduce) setTimeout(() => { if (v.isConnected && !el.inert) v.play().catch(() => {}); }, 350); };
+$('content').addEventListener('click', e => { const b = e.target.closest('.film'); if (!b) return;
+  const f = document.createElement('iframe'); f.className = 'block shot'; f.style.cssText = 'aspect-ratio:16/9;--r:16/9'; f.title = b.getAttribute('aria-label'); f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+  f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.was = b; b.replaceWith(f); });
+const fillProject = t => {
+  if (t.slug === 'experiencia') return fillFlow(t.start || 0);
+  flow = wall = null;
+  const list = sides[t.side].tracks, next = list[(t.project+1) % list.length], prev = list[t.project-1];
+  const work = works[t.slug], { about, phases } = work;
+  const facts = `<dl class="facts">${work.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+  const items = [
+    `${prev ? `<a class="prev" href="#/proyectos/${prev}">Anterior: <b>${catalog[prev][0]}</b></a>` : ''}<h1 tabindex="-1">${catalog[t.slug][0]}</h1><p>${work.lead}</p>${phases ? '' : `<p class="about">${about}</p>`}${facts}`,
+    ...work.shots.map(([f, ratio, cap, film]) => `${film ? filmHtml(work.base, f, cap, film) : `<img class="block shot" src="${encodeURI(work.base + f)}" alt="${cap}" style="aspect-ratio:${ratio};--r:${ratio}">`}<p class="cap">${cap}</p>`)
+  ];
+  const c = $('content'), k = items.length - 1, story = phases || [{ title:'El proyecto', text:about, from:1, to:k }];
+  const nextHtml = `<a class="next" href="#/proyectos/${next}">Siguiente: <b>${catalog[next][0]}</b></a>`, all = work.all;
+  c.classList.toggle('phased', !!phases); c.classList.toggle('has-wall', !!all); c.style.removeProperty('--wall');
+  c.innerHTML = `<div class="track" style="height:${100 + k*STEP*100}%"><div class="pin"><div class="show">${items.map(h => `<div class="piece">${h}</div>`).join('')}</div>${story.map(n => `<div class="note l" data-from="${n.from}" data-to="${n.to}"><h2>${n.title}</h2><p>${n.text}</p></div>`).join('')}<div class="note r" data-from="1" data-to="${k}">${facts}</div>${all ? '' : nextHtml}</div></div>${all ? `<div class="wall"><h2>Todas las piezas</h2><p>Pulsa una para verla en grande.</p><div class="tiles">${all.map((a, i) => `<button class="tile" data-n="${i}" aria-label="Ampliar: ${a[2]}"><img src="${work.thumbs}${String(i+1).padStart(2, '0')}.webp" alt="" decoding="async"></button>`).join('')}</div>${nextHtml}</div>` : ''}`;
+  if (all) wall = { el:c.querySelector('.wall'), box:c.querySelector('.tiles'), work, tiles:[...c.querySelectorAll('.tile')].map((el, i) => ({ el, ratio:all[i][1] })) };
+  stop(); c.scrollTop = scrolled = 0; goal = pos = 0;
+  pieces = [...c.querySelectorAll('.piece')]; pieces.forEach(el => { el.cap = el.querySelector('.cap'); }); nextLink = c.querySelector('.pin .next');
+  notes = [...c.querySelectorAll('.note')].map(el => ({ el, from:+el.dataset.from, to:+el.dataset.to }));
+  measure(); draw();
+};
+
+/* El disco vive en el plano inclinado del tocadiscos. Esto calcula cómo colocarlo para que,
+   en pantalla, coincida de frente con el disco de la funda. */
+const TILT = 75, rad = TILT*Math.PI/180;
+const inSleeve = () => {
+  const a = $('disc').getBoundingClientRect(), k = $('deck'), d = $('deckDisc');
+  const X = a.left + a.width/2 - (k.offsetLeft + k.offsetWidth/2), Y = a.top + a.height/2 - (k.offsetTop + k.offsetHeight/2);
+  const ox = d.offsetLeft + d.offsetWidth/2 - k.offsetWidth/2, oy = d.offsetTop + d.offsetHeight/2 - k.offsetHeight/2;
+  return { x:X - ox, y:Y*Math.cos(rad) - oy, z:-Y*Math.sin(rad), rotationX:-TILT, scale:a.width/d.offsetWidth };
+};
+const hover = () => ({ x:0, y:0, z:$('deckDisc').offsetWidth*.52, rotationX:-TILT, scale:1 });   // de pie sobre el plato
+const landZ = () => U()*.008;
+const LAND = () => ({ x:0, y:0, z:landZ(), rotationX:0, scale:1 });
+
+/* ── IMAGEN AMPLIADA: sale de su hueco y vuelve a él ── */
+const zoom = $('zoom'), zImg = $('zoomImg'); let zAt = -1, zBusy = false;
+const zFit = i => {                                      // hueco disponible: márgenes para las flechas y la barra
+  const small = innerWidth <= 760, a = wall.tiles[i].ratio, W = innerWidth - (small ? 32 : 176), top = 56, H = innerHeight - top - (small ? 84 : 32), w = Math.min(W, H*a, wall.work.all[i][3] || 1080);
+  return { w, h:w/a, x:(innerWidth - w)/2, y:top + (H - w/a)/2 };
+};
+const zShow = i => {
+  const all = wall.work.all, f = zFit(i), full = encodeURI(wall.work.base + all[i][0] + '.webp'), hi = new Image();
+  if (zAt >= 0) wall.tiles[zAt].el.style.visibility = ''; zAt = i; wall.tiles[i].el.style.visibility = 'hidden';
+  zImg.src = wall.tiles[i].el.firstChild.src; zImg.alt = all[i][2]; $('zoomCount').textContent = `${i+1} / ${all.length}`;
+  Object.assign(zImg.style, { left:f.x+'px', top:f.y+'px', width:f.w+'px', height:f.h+'px' });
+  hi.src = full; hi.decode().then(() => { if (zAt === i) zImg.src = full; }).catch(() => {});
+  for (const d of [1, -1]) new Image().src = encodeURI(wall.work.base + all[(i + d + all.length) % all.length][0] + '.webp');
+  return f;
+};
+const zFrom = f => { const b = wall.tiles[zAt].el.getBoundingClientRect(); return { x:b.left - f.x, y:b.top - f.y, scale:b.width/f.w }; };
+const zOpen = i => {
+  if (!wall || zoom.open) return;
+  stop(); zoom.showModal(); $('zoomClose').focus({ preventScroll:true });
+  const f = zShow(i);
+  gsap.fromTo(['#zoomShade', '#zoom .top', '#zoom .go-to'], { opacity:0 }, { opacity:1, duration:D(.3), overwrite:true });
+  gsap.fromTo(zImg, { ...zFrom(f), opacity:1 }, { x:0, y:0, scale:1, duration:D(.45), ease:'power3.out', overwrite:true });
+};
+const zClose = now => {
+  if (!zoom.open || (zBusy && !now)) return;
+  const el = wall && zAt >= 0 ? wall.tiles[zAt].el : null, end = () => { gsap.killTweensOf(zImg); zBusy = false; if (el) el.style.visibility = ''; zAt = -1; zoom.close(); if (el && !now) el.focus({ preventScroll:true }); };
+  if (now || !el) return end();
+  zBusy = true;
+  const b = el.getBoundingClientRect(), near = b.bottom > 90 && b.top < innerHeight*.85;
+  gsap.to(['#zoomShade', '#zoom .top', '#zoom .go-to'], { opacity:0, duration:D(.3), overwrite:true });
+  gsap.to(zImg, { ...(near ? zFrom(zFit(zAt)) : { scale:.94, opacity:0 }), duration:D(near ? .38 : .25), ease:'power2.inOut', overwrite:true, onComplete:end });
+};
+const zGo = d => {
+  if (!zoom.open || zBusy) return; const n = wall.tiles.length, i = (zAt + d + n) % n; zShow(i);
+  gsap.fromTo(zImg, { x:reduce ? 0 : d*70, y:0, scale:1, opacity:0 }, { x:0, opacity:1, duration:D(.28), ease:'power2.out', overwrite:true });
+};
+$('content').addEventListener('click', e => { const t = wall && e.target.closest('.tile'); if (t) zOpen(+t.dataset.n); });
+$('zoomClose').onclick = $('zoomShade').onclick = zImg.onclick = () => zClose();
+$('zoomPrev').onclick = () => zGo(-1); $('zoomNext').onclick = () => zGo(1);
+zoom.addEventListener('cancel', e => { e.preventDefault(); zClose(); });
+zoom.addEventListener('keydown', e => { const d = { ArrowRight:1, ArrowLeft:-1 }[e.key]; if (d) { e.preventDefault(); zGo(d); } });
+{ let x, y; zoom.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive:true });
+  zoom.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x, dy = t.clientY - y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); zGo(dx < 0 ? 1 : -1); } else if (dy > 80) { e.preventDefault(); zClose(); } }); }
+addEventListener('resize', () => { if (zoom.open && wall) { gsap.set(zImg, { x:0, y:0, scale:1 }); const f = zFit(zAt); Object.assign(zImg.style, { left:f.x+'px', top:f.y+'px', width:f.w+'px', height:f.h+'px' }); } });
+
+/* ── NAVEGACIÓN ── */
+let cur = { section:null, side:-1, project:-1 }, discRot = 0, active;
+const parse = () => {
+  const [s='', p=''] = location.hash.replace(/^#\/?/, '').split('/');
+  const to = { section: s in pages ? s : '', side:-1, project:-1, slug:null };
+  if (to.section === 'experiencia') { to.project = 0; to.slug = 'experiencia'; }
+  if (to.section !== 'proyectos') return to;
+  const cara = p.match(/^cara-(\w)$/);
+  to.side = Math.max(0, cara ? sides.findIndex(x => x.letter.toLowerCase() === cara[1])
+    : p && cur.side >= 0 && sides[cur.side].tracks.includes(p) ? cur.side : sides.findIndex(x => x.tracks.includes(p)));
+  to.project = sides[to.side].tracks.indexOf(p);
+  if (to.project >= 0) to.slug = p;
+  return to;
+};
+const setPage = t => { $('page').innerHTML = t.section === 'proyectos' ? listPage(t.side) : pages[t.section] || pages['']; $('page').scrollTop = 0;
+  const on = $('page').querySelector('.sides [aria-current]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; };
+
+/* contacto: se envía sin salir de la funda */
+$('page').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('button'), err = f.querySelector('.error');
+  b.disabled = true; b.textContent = 'Enviando…'; err.textContent = '';
+  let ok = false; try { ok = (await fetch(f.action, { method:'POST', body:new FormData(f), headers:{ Accept:'application/json' } })).ok; } catch {}
+  if (ok) { const p = document.createElement('p'); p.className = 'sent'; p.tabIndex = -1; p.textContent = 'Recibido. Te contesto en menos de 24 horas.'; f.replaceWith(p); p.focus(); return; }
+  b.disabled = false; b.textContent = 'Enviar'; err.textContent = 'No se ha podido enviar. Prueba otra vez o escríbeme al correo de abajo.';
+});
+
+/* galletas: la cara oculta recibe el texto nuevo y el disco da media vuelta */
+const faceText = t => t.section === 'proyectos' ? ['Cara '+sides[t.side].letter, sides[t.side].name] : t.section ? ['Cara B', titles[t.section]] : ['Cara A', 'Menú'];
+const writeFace = ([a, b]) => { const l = $('disc').querySelector((discRot/180) % 2 ? '.b' : '.a').querySelector('.label'); l.children[0].textContent = a; l.children[1].textContent = b; };
+const preview = e => { const a = e.target.closest && e.target.closest('a[data-code]'); if (cur.project < 0 && (cur.section === 'proyectos' || !cur.section)) writeFace(a ? [a.dataset.code, a.firstChild.textContent] : faceText(cur)); };
+for (const t of ['mouseover', 'mouseleave', 'focusin']) $('page').addEventListener(t, preview);
+
+function route(first) {
+  zClose(true);
+  const to = parse(), from = cur; cur = to;
+  if (to.slug === 'experiencia') { to.start = came || 0; came = null; }
+  else if (to.project < 0) came = null;
+  else if (from.slug === 'experiencia' && flow) came = Math.round(pos);
+  if (active) { active.progress(1); active = null; }
+  document.querySelectorAll('header nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#/'+to.section));
+  const deep = to.section !== '';
+  if (deep && intro.progress() < .95) {                 // salto directo: sin pasar por el giro
+    openSleeve(true);
+    if (first !== true) gsap.fromTo('#stage', { opacity:0 }, { opacity:1, duration:D(.35) });
+  }
+  document.documentElement.classList.toggle('locked', deep);
+  const tl = active = gsap.timeline({ onUpdate:contact });
+
+  /* solapa y giro del disco */
+  if ((to.section !== from.section || to.side !== from.side) && (first === true || to.slug !== 'experiencia')) {
+    const inside = to.section === from.section;            // cambio de disciplina: más rápido
+    if (first === true) { discRot = deep ? 180 : 0; writeFace(faceText(to)); setPage(to); gsap.set('#disc', { rotationY:discRot }); }
+    else {
+      discRot += 180;
+      writeFace(faceText(to));
+      const q = inside ? .85 : 1;                          // se levanta de la funda, da la vuelta en el aire y se vuelve a posar
+      tl.to('#disc', { z:() => $('book').offsetWidth*.5, rotationX:10, duration:D(.44*q), ease:'power2.out' }, 0)
+        .to('#disc', { rotationY:discRot, duration:D(.76*q), ease:'power2.inOut' }, D(.12*q))
+        .to('#disc', { z:0, rotationX:0, duration:D(.46*q), ease:'power2.in' }, D(.64*q))
+        .to('#page', { opacity:0, duration:D(.2) }, 0)
+        .add(() => setPage(to), D(.25))
+        .to('#page', { opacity:1, duration:D(.25) }, D(.3))
+        .add(() => { if (cur.project < 0) $('page').querySelector(inside ? '.sides [aria-current]' : 'h2').focus({ preventScroll:true }); });
+    }
+  }
+
+  /* tocadiscos */
+  const was = from.project >= 0, now = to.project >= 0;
+  $('stage').inert = now; $('player').inert = !now; $('player').style.pointerEvents = now ? 'auto' : 'none';
+  if (now && !was) {
+    gsap.set('#player', { visibility:'visible' });
+    fillProject(to); setLabel(to);
+    if (first === true) $('camera').style.transition = 'none';
+    $('camera').classList.add('down');
+    if (first === true) { $('camera').offsetWidth; $('camera').style.transition = ''; gsap.set('#book', { autoAlpha:0 }); gsap.set('#deckDisc', LAND()); contact(); entered.then(() => { if (cur === to) dropNeedle(); }); }
+    else {
+      gsap.set('#disc', { autoAlpha:0 });
+      tl.fromTo('#deckDisc', inSleeve(), { ...hover(), duration:D(.8), ease:'power2.inOut' }, 0)   // sale de la funda
+        .to('#book', { autoAlpha:0, duration:D(.4) }, 0)
+        .to('#deckDisc', { rotationX:0, duration:D(.55), ease:'power2.inOut' }, D(.75))             // se vuelca
+        .to('#deckDisc', { z:landZ, duration:D(.5), ease:'power2.in' }, D(.95))                         // y cae en el plato
+        .fromTo('#content', { opacity:0 }, { opacity:1, duration:D(.4) }, D(1.35))
+        .add(() => { if (cur.project >= 0) { dropNeedle(); $('content').focus({ preventScroll:true }); } });
+    }
+  } else if (now && was && to.slug !== from.slug) {
+    liftNeedle();
+    tl.to('#content', { opacity:0, duration:D(.25) }, 0)
+      .add(() => { fillProject(to); backLabel(to); }, D(.27))
+      .add(() => straighten(.5), D(.4))
+      .to('#deckDisc', { ...hover(), duration:D(.5), ease:'power2.inOut' }, D(.4))                      // sube y se pone de cara
+      .fromTo('#turn', { rotationY:0 }, { rotationY:720, duration:D(.8), ease:'power2.inOut' }, D(.8))  // dos vueltas; el nuevo aparece en plena voltereta
+      .add(() => setLabel(to), D(1.08))
+      .to('#deckDisc', { rotationX:0, duration:D(.4), ease:'power2.inOut' }, D(1.52))
+      .to('#deckDisc', { z:landZ, duration:D(.38), ease:'power2.in' }, D(1.62))
+      .to('#content', { opacity:1, duration:D(.3) }, D(1.9))
+      .add(() => { if (cur.project >= 0) { dropNeedle(); $('content').focus({ preventScroll:true }); } }, D(2));
+  } else if (!now && was) {
+    liftNeedle(); tl.add(() => straighten(.6), D(.45));
+    tl.to('#content', { opacity:0, duration:D(.25) }, 0)
+      .to('#deckDisc', { ...hover(), duration:D(.6), ease:'power2.inOut' }, D(.45))
+      .add(() => $('camera').classList.remove('down'), D(.95))
+      .to('#book', { autoAlpha:1, duration:D(.4) }, D(1.1))
+      .to('#deckDisc', { ...inSleeve(), duration:D(.7), ease:'power2.inOut' }, D(1))
+      .add(() => { gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
+  }
+}
+$('home').addEventListener('click', () => { if (!cur.section) window.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });
+addEventListener('hashchange', route);
+ScrollTrigger.addEventListener('refresh', () => { if (cur.section && intro) openSleeve(true); });      // al cambiar el tamaño, la funda sigue abierta
+addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.matches('input, textarea')) e.target.blur();      // no perder lo escrito
+  else if (e.key === 'Escape' && !$('zoom').open && cur.section) location.hash = cur.project >= 0 ? $('eject').hash : '#/'; });
+addEventListener('load', () => { history.scrollRestoration = 'manual'; ScrollTrigger.refresh(); route(true); });
+</script>
+</body>
+</html>
