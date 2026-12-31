@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Jorge Cabrera — Diseñador Multimedia</title>
-<meta name="description" content="Diseñador multimedia en Zaragoza. Identidad visual y branding para deporte y cultura, motion graphics, 3D y producción con IA generativa.">
+<title>Jorge Cabrera — Digital Designer</title>
+<meta name="description" content="Digital designer en Zaragoza. Identidad y branding para deporte y cultura, motion y producción audiovisual, UX/UI e IA generativa.">
 <link rel="icon" href="/rebrand/assets/web/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/rebrand/assets/web/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/rebrand/assets/web/favicon-180.png">
@@ -51,19 +51,18 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   .panel { position:absolute; inset:0; transform-style:preserve-3d; }
   .panel.front { transform-origin:left center; }
   .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-  .cover   { background:#6d6862; color:#fff; }
-  .rear    { background:#a3a3a3; transform:rotateY(180deg); }
-  .in-left { background:#b9b1a6; transform:rotateY(180deg); transform-style:preserve-3d; }
-  .in-right{ background:#f1ebe1; }
-  .cover, .rear { padding:7%; display:flex; flex-direction:column; justify-content:space-between; }
-  .cover strong { font-size:calc(var(--S)*.13); line-height:.95; letter-spacing:-.03em; }
-  .cover small { display:block; font-size:.28em; font-weight:400; letter-spacing:0; line-height:1.2; margin-top:.7em; }
-  .rear ol { list-style:none; font-size:calc(var(--S)*.042); line-height:1.7; }
-  .tag { font-size:12px; }
+  .cover   { background:#120605 url(/rebrand/assets/web/portada.webp) center/100% 100%; }   /* se dibuja con portadas/generar.js */
+  .cover strong { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* el nombre va pintado en la imagen; este es para lectores de pantalla y buscadores */
+  .fuego { position:absolute; inset:0; opacity:0; visibility:hidden; transition:opacity .45s ease-out, visibility 0s .45s; } .fuego.on { opacity:1; visibility:visible; transition:opacity 1.4s ease-in-out, visibility 0s; }
+  .fuego canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .fuego div { position:absolute; left:31%; top:37.5%; width:38%; height:28.6%; background:0 0/100% 100% no-repeat; }      /* el nombre no se mueve: va aparte, encima. Medidas de portadas/fuego.js */
+  .rear    { background:#0b0504 url(/rebrand/assets/web/disco/contraportada.webp) center/100% 100%; transform:rotateY(180deg); }   /* contraportada, interior, hoja, galleta, humo y palabras: portadas/interior.js */
+  .in-left { background:#0b0504 url(/rebrand/assets/web/disco/interior.webp) center/100% 100%; transform:rotateY(180deg); transform-style:preserve-3d; }
+  .in-right{ background:#0f0705 url(/rebrand/assets/web/disco/hoja.webp) center/100% 100%; }
   .rear, .in-right, .in-left { box-shadow:0 26px 50px -14px #000b; }   /* la funda flota delante de la pared */
-  .spine, .edge { position:absolute; top:0; bottom:0; width:var(--T); background:#777; }
+  .spine, .edge { position:absolute; top:0; bottom:0; width:var(--T); background:#1a0907; }
   .spine { left:calc(var(--T)/-2); transform:rotateY(-90deg); }
-  .edge  { right:calc(var(--T)/-2); transform:rotateY(90deg); background:#c9c9c9; }
+  .edge  { right:calc(var(--T)/-2); transform:rotateY(90deg); background:#2a120c; }
 
   .book, .book * { pointer-events:none; }              /* solo la solapa recibe clics */
   .page, .page * { pointer-events:auto; }
@@ -78,39 +77,51 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   .disc .side.a { transform:translateZ(2px); } .side.b { transform:rotateY(180deg) translateZ(2px); }
   .rim { position:absolute; left:calc(50% - 1.2px); top:0; bottom:0; width:2.4px; background:linear-gradient(#5b4a3b,#2a221c 30%,#15110e); transform:rotateY(90deg); }   /* canto: solo se ve cuando el disco está de perfil */
   .disc-cast { position:absolute; inset:6%; border-radius:50%; background:radial-gradient(closest-side,#000 80%,#0000); }
-  .label { width:33.3%; aspect-ratio:1; border-radius:50%; background:#d9d9d9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22%; text-align:center; font-size:calc(var(--S)*.024); line-height:1.15; position:relative; padding:0 4%; }
-  .side .label { background:#efe6d8; }
-  .label::after { content:''; position:absolute; left:50%; top:50%; width:7%; aspect-ratio:1; border-radius:50%; background:#777; transform:translate(-50%,-50%); }
+  /* galleta: --k es el fondo y --i la tinta; cada proyecto trae los suyos en catalog */
+  .label { --k:#b8401a; --i:#f7f0e6; width:33.3%; aspect-ratio:1; border-radius:50%; background:var(--k); color:var(--i); position:relative; text-align:center; font-weight:700; line-height:1.05; font-size:calc(var(--S)*.024); } .disc .label { transition:background-color .35s, color .35s; }
+  .label::before { content:''; position:absolute; inset:0; background:currentColor; -webkit-mask:url(/rebrand/assets/web/disco/galleta.webp) center/100% 100%; mask:url(/rebrand/assets/web/disco/galleta.webp) center/100% 100%; }
+  .label::after { content:''; position:absolute; left:50%; top:50%; width:7%; aspect-ratio:1; border-radius:50%; background:#0b0504; transform:translate(-50%,-50%); }
+  /* disco con imagen: la pieza de cada proyecto, impresa en todo el vinilo (portadas/discos.js) */
+  .pic { position:absolute; inset:0; border-radius:50%; cursor:pointer; background:radial-gradient(closest-side,#0b0504 2.4%,#0007 2.7%,#0000 3.4% 30%,#0003 30.4%,#0000 31% 52%,#0003 52.4%,#0000 53% 68%,#0003 68.4%,#0000 69% 84%,#0003 84.4%,#0000 85% 96%,#0007 98.2%,#0b0908 99.4%), repeating-radial-gradient(circle,#0000 0 2px,#00000017 3px,#0000 4px), var(--p) center/100%; animation:pic .3s ease-out; }
+  .pic::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--gloss); } .turn .pic::after { content:none; } .disc .pic { pointer-events:auto; }
+  @keyframes pic { from { opacity:0; } }
+  .label b { position:absolute; left:14%; width:21%; top:50%; transform:translateY(-50%); font-size:.86em; }
+  .label span { position:absolute; left:17%; right:17%; top:65.5%; font-size:1.12em; letter-spacing:-.01em; white-space:nowrap; }
 
   /* ── SOLAPA DERECHA ── */
-  .page { position:absolute; inset:0; padding:5.6% 8%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#b9ad9c transparent; }
-  .page h2 { font-size:calc(var(--S)*.065); letter-spacing:-.02em; line-height:1.1; margin-bottom:6%; outline:none; }
+  /* palabras a mano: la imagen es la máscara y el color, el del texto */
+  .m { display:block; flex:none; font-size:0; height:var(--mh); aspect-ratio:var(--r); background:currentColor; -webkit-mask:var(--w) 0 0/100% 100%; mask:var(--w) 0 0/100% 100%; }
+  .page { --ink:#f7f0e6; --soft:#d3c5b3; --line:#f7f0e62e; --hot:#ff9d5c; color:var(--ink); position:absolute; inset:0; padding:5.6% 8%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#7a4a35 transparent; }
+  .page h2 { --mh:max(66px,calc(var(--S)*.15)); height:calc(var(--mh)*.86); margin:0 0 3% -3px; outline:none; } .page h2 .m { margin-top:calc(var(--mh)*-.08); }
+  .page h2.menu { height:auto; margin:0 0 2.5%; font-size:max(15px,calc(var(--S)*.026)); font-weight:400; line-height:1.4; color:var(--soft); }
   .page p { font-size:15px; line-height:1.6; color:var(--soft); margin-bottom:14px; max-width:44ch; }
   .back { display:inline-block; font-size:14px; margin-bottom:3%; padding:4px 0; text-decoration:underline; text-underline-offset:4px; }
   .tracks { list-style:none; }
-  .tracks a, .tracks div { display:flex; justify-content:space-between; gap:14px; padding:2.7% 0; border-bottom:1px solid #c4baac; font-size:max(16px,calc(var(--S)*.04)); font-weight:600; transition:padding .2s; }
-  .tracks a:hover { padding-left:10px; }
-  .tracks span { font-weight:400; color:var(--soft); }
-  .tracks.list a { font-size:max(15px,calc(var(--S)*.034)); padding:1.95% 0; }
+  .tracks a, .tracks div { display:flex; justify-content:space-between; gap:14px; padding:2.7% 0; border-bottom:1px solid var(--line); font-size:max(16px,calc(var(--S)*.04)); font-weight:600; transition:padding .2s, color .2s; }
+  .tracks a:hover { padding-left:10px; color:var(--hot); }
+  .tracks span:not(.m) { font-weight:400; color:var(--soft); }
+  .tracks.list a { font-size:max(15px,calc(var(--S)*.034)); padding:1.75% 0; }
   .tracks.list span { font-size:.82em; white-space:nowrap; }
+  .tracks.list a.on { padding-left:10px; color:var(--hot); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:18px; } .top h2.tight { flex:none; } .page .pitch { margin:0; max-width:31ch; font-size:14px; line-height:1.4; text-align:right; }
   .tracks.list i { font-style:normal; display:inline-block; min-width:2.2em; margin-left:14px; text-align:right; }
   .sides { display:flex; flex-wrap:wrap; gap:2px 16px; margin-bottom:3%; font-size:max(14px,calc(var(--S)*.026)); }
   .sides a { padding:5px 0; color:var(--soft); }
-  .sides a:hover { color:var(--ink); }
+  .sides a:hover { color:var(--hot); }
   .sides a[aria-current] { color:var(--ink); font-weight:700; text-decoration:underline 2px; text-underline-offset:7px; }
   .sides a:focus-visible { outline-offset:-3px; }
-  .page h2.tight { margin-bottom:2.5%; }
+  .page h2.tight { margin-bottom:0; }
   @media (min-aspect-ratio:8/5) { .foto { display:none; } }     /* aquí ya se ve el marco con el retrato */
   .foto { float:right; width:34%; aspect-ratio:4/5; object-fit:cover; object-position:50% 12%; margin:0 0 12px 20px; }
   .page h3 { clear:both; font-size:max(18px,calc(var(--S)*.034)); letter-spacing:-.015em; line-height:1.2; padding-top:18px; margin-bottom:10px; }
-  .skills div { padding:12px 0; border-top:1px solid #c4baac; } .skills dt { font-weight:600; font-size:16px; } .skills dd { font-size:15px; line-height:1.5; color:var(--soft); } .skills span { display:block; color:var(--ink); font-size:14px; margin-top:2px; }
-  .logos { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:18px 30px; padding:6px 0 10px; } .logos img { display:block; height:30px; max-width:120px; object-fit:contain; filter:brightness(0); opacity:.75; } .logos li:nth-child(3) img { height:52px; }
+  .skills div { padding:12px 0; border-top:1px solid var(--line); } .skills dt { font-weight:600; font-size:16px; } .skills dd { font-size:15px; line-height:1.5; color:var(--soft); } .skills span { display:block; color:var(--ink); font-size:14px; margin-top:2px; }
+  .logos { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:18px 30px; padding:6px 0 10px; } .logos img { display:block; height:30px; max-width:120px; object-fit:contain; filter:brightness(0) invert(1); opacity:.9; } .logos li:nth-child(3) img { height:52px; }
   #form { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; align-items:center; } #form .wide { grid-column:1/-1; } #form label { font-size:14px; font-weight:600; }
-  #form input, #form textarea { display:block; width:100%; margin-top:4px; padding:9px 11px; font:16px/1.4 system-ui,sans-serif; color:var(--ink); background:#fffaf2; border:1px solid #96897a; border-radius:4px; resize:none; } #form :is(input,textarea):focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
-  #form button { justify-self:start; background:var(--ink); color:var(--light); font-weight:600; font-size:15px; padding:10px 24px; border-radius:6px; } #form button:hover { background:#3a332d; } #form button:disabled { opacity:.6; cursor:default; }
-  #form small { font-size:13px; line-height:1.4; color:var(--soft); } #form small a { text-decoration:underline; } #form .error { color:#9c2216; margin:0; } #form .error:empty { display:none; } .page .sent { color:var(--ink); font-weight:600; font-size:18px; padding:8% 0; outline:none; }
-  .links { list-style:none; display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:16px; padding-top:12px; border-top:1px solid #c4baac; font-size:14px; } .links a { text-decoration:underline; text-underline-offset:4px; display:inline-block; padding:4px 0; } .links li:last-child { padding:4px 0; color:var(--soft); }
-  .tracks.big a { font-size:max(20px,calc(var(--S)*.062)); }
+  #form input, #form textarea { display:block; width:100%; margin-top:4px; padding:9px 11px; font:16px/1.4 system-ui,sans-serif; color:var(--ink); background:#22100b; border:1px solid #98705a; border-radius:4px; resize:none; } #form :is(input,textarea):focus-visible { outline:2px solid var(--ink); outline-offset:1px; }
+  #form button { justify-self:start; background:var(--ink); color:#1b1b1b; font-weight:600; font-size:15px; padding:10px 24px; border-radius:6px; } #form button:hover { background:#fff; } #form button:disabled { opacity:.6; cursor:default; }
+  #form small { font-size:13px; line-height:1.4; color:var(--soft); } #form small a { text-decoration:underline; } #form .error { color:#ff9f80; margin:0; } #form .error:empty { display:none; } .page .sent { color:var(--ink); font-weight:600; font-size:18px; padding:8% 0; outline:none; }
+  .links { list-style:none; display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); font-size:14px; } .links a { text-decoration:underline; text-underline-offset:4px; display:inline-block; padding:4px 0; } .links li:last-child { padding:4px 0; color:var(--soft); }
+  .tracks.big { --mh:max(74px,calc(var(--S)*.186)); } .tracks.big a { align-items:center; padding:0; height:calc(var(--mh)*1.03); font-size:max(16px,calc(var(--S)*.03)); } .tracks.big a:hover { padding-left:10px; } .tracks.big .m { margin:0 0 calc(var(--mh)*-.1) -2px; }
 
   /* ── TOCADISCOS: tumbado sobre la mesa, visto en perspectiva ── */
   #player { --tilt:75deg; --H:calc(100svh - var(--head) - 40px - 52px - var(--W)*.30); position:fixed; inset:0; z-index:10; visibility:hidden; overflow:hidden; }
@@ -155,10 +166,11 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   /* la carátula se queda con lo que sobra: el texto siempre termina por encima del brazo */
   .flow { --a:calc(var(--head) + 48px); --b:74px; --x:172px; --c:min(calc(100svh - var(--W)*.352 - var(--a) - var(--b) - var(--x)), 62vw, 380px); --t:min(90vw,640px,var(--W)*.9); position:absolute; inset:0; transform-style:preserve-3d; pointer-events:none; }
   .single, .years span, .go a { pointer-events:auto; } .single.still { cursor:default; }
-  .flow h1 { position:absolute; top:calc(var(--head) + 2px); left:0; right:0; text-align:center; font-size:20px; line-height:32px; letter-spacing:-.01em; }
+  .flow h1 { --mh:62px; position:absolute; top:calc(var(--head) - 19px); left:0; right:0; } .flow h1 .m { margin:0 auto; }
+  @media (max-width:760px) { .flow h1 { --mh:46px; top:calc(var(--head) - 8px); } }
   .single { position:absolute; left:calc(50% - var(--c)/2); top:var(--a); width:var(--c); height:var(--c); transform-style:preserve-3d; cursor:pointer; will-change:transform,opacity; }
   .single > * { position:absolute; inset:0; }
-  .single .front { background:linear-gradient(115deg,#fff3 0,#fff0 45%,#0003 100%), var(--k); display:grid; place-items:center; box-shadow:0 24px 44px -10px #000a; }
+  .single .front { background:linear-gradient(115deg,#fff3 0,#fff0 45%,#0003 100%), url(/rebrand/assets/web/disco/humo.webp) center/cover, var(--k); background-blend-mode:normal,hard-light,normal; display:grid; place-items:center; box-shadow:0 24px 44px -10px #000a; }
   .single .front img { width:66%; max-height:58%; object-fit:contain; } .single .front b { font-size:calc(var(--c)*.2); letter-spacing:-.03em; color:#fff; }
   .single .lomo { width:9px; inset:0 auto 0 0; background:linear-gradient(#0006,#0006), var(--k); transform-origin:0 50%; transform:rotateY(90deg); }
   .single .lomo.d { inset:0 0 0 auto; transform-origin:100% 50%; transform:rotateY(-90deg); }
@@ -235,8 +247,7 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
     :root { --W:min(118vw,70svh); --img:url(/rebrand/assets/web/habitacion-vertical.webp); --iw:1.14983; --ih:2.16217; --S:min(92vw,calc((100svh - var(--head) - 24px)/2)); }
     header { padding:0 16px; } header nav { gap:clamp(8px,3.4vw,14px); } header { font-size:clamp(12.5px,3.75vw,14px); }
     .panel.front { transform-origin:center top; }
-    .cover { align-items:center; text-align:center; } .cover strong { font-size:calc(var(--S)*.08); }   /* a pantalla completa solo se ve el 45% central */
-    .in-left { transform:rotateX(180deg); box-shadow:none; }
+    .in-left { transform:rotateX(180deg); box-shadow:none; } .in-right { background-image:url(/rebrand/assets/web/disco/hoja-movil.webp); }
     .bar { left:16px; right:16px; }
     .tracks.list a { padding:10px 0; } .sides { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:16px; } .sides a { padding:9px 0; white-space:nowrap; }
     #form { grid-template-columns:1fr; } .foto { width:38%; margin-left:14px; }
@@ -248,7 +259,7 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   }
   /* móviles bajitos: la entrada se compacta para no pisar el retrato */
   @media (max-width:760px) and (max-height:740px) { .piece:has(h1) { align-content:start; } .prev { margin-bottom:8px; } .piece h1 { font-size:36px !important; } .piece:has(h1) p { font-size:15px; line-height:1.4; margin-top:10px; } .narrow .piece .about.about { font-size:14px; margin-top:8px; } .narrow .piece .facts { margin-top:14px; gap:6px 24px; font-size:14px; } .narrow .piece .facts dt { font-size:13px; } }
-  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } .camera, .marco, .peluche { transition:none; } .tracks a { transition:none; } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } .camera, .marco, .peluche { transition:none; } .tracks a { transition:none; } .pic { animation:none; } }
 </style>
 </head>
 <body>
@@ -318,15 +329,12 @@ const entered = new Promise(go => {
     <div class="spine"></div><div class="edge"></div>
     <div class="panel" id="backPanel">
       <div class="face in-right"><div class="page" id="page"></div></div>
-      <div class="face rear">
-        <span class="tag">Contraportada</span>
-        <ol><li>1. Proyectos</li><li>2. Sobre mí</li><li>3. Experiencia</li><li>4. Contacto</li></ol>
-        <span class="tag">Créditos, código de barras, sello</span>
-      </div>
+      <div class="face rear"></div>
     </div>
     <div class="panel front" id="front">
       <div class="face cover">
-        <span class="tag">Portada</span><strong>JORGE<br>CABRERA<small>Diseñador multimedia</small></strong><span class="tag">Zaragoza</span>
+        <strong>Jorge Cabrera, digital designer</strong>
+        <div class="fuego" id="fuego" aria-hidden="true"><div></div></div>
       </div>
       <div class="face in-left">
         <div class="disc-cast" id="discCast"></div>
@@ -366,17 +374,20 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const D = s => reduce ? 0.001 : s;
 
 /* ── CONTENIDO ── */
+/* [nombre, tipo, fondo de la galleta, tinta de la galleta (crema si no se dice)] */
 const catalog = {
-  'depropio':['DEPROPIO','Festival'], 'pena-fragatina':['Peña Fragatina','Club'], 'beyond-reality':['Beyond Reality','Videojuego'], 'torneo-f7':['Torneo F7','Evento'], 'mvp-academy':['MVP Academy','Academia'],
-  'freelance':['Diseño freelance','Encargos'], 'ikea':['Proyecto IKEA','Anuncio'], 'bagon':['Bagon','Personaje 3D'], 'portfolio':['Portfolio 2026','Web']
+  'depropio':['DEPROPIO','Festival','#a81f1c'], 'pena-fragatina':['Peña Fragatina','Club','#b4500b'], 'beyond-reality':['Beyond Reality','Videojuego','#35584f'],
+  'torneo-f7':['Torneo F7','Evento','#edb995','#1c120b'], 'mvp-academy':['MVP Academy','Academia','#f4efe6','#c23b08'], 'freelance':['Diseño freelance','Encargos','#7a1f63'],
+  'ikea':['Proyecto IKEA','Anuncio','#0a4ea2','#ffd83d'], 'bagon':['Bagon','Personaje 3D','#466a87'], 'portfolio':['Portfolio 2026','Web','#1d1a17']
 };
 /* Una sola lista. Cuando haya muchos más, cada disciplina puede ser una cara: basta con añadir aquí [nombre, [proyectos]] */
 const sides = [
   ['Proyectos', ['depropio','pena-fragatina','beyond-reality','torneo-f7','mvp-academy','freelance','ikea','bagon','portfolio']]
 ].map(([name, tracks], i) => ({ name, tracks, letter:'BCDEFG'[i] }));
 const sideUrl = i => i > 0 ? '#/proyectos/cara-'+sides[i].letter.toLowerCase() : '#/proyectos';
-const listPage = i => `${back}<h2 class="tight" tabindex="-1">Proyectos</h2>${sides.length > 1 ? `<nav class="sides" aria-label="Disciplinas">${sides.map((x, j) => `<a href="${sideUrl(j)}"${j === i ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}</nav>` : ''}
+const listPage = i => `${back}<div class="top"><h2 class="tight" tabindex="-1">${hand('proyectos','Proyectos')}</h2><p class="pitch" aria-hidden="true"></p></div>${sides.length > 1 ? `<nav class="sides" aria-label="Disciplinas">${sides.map((x, j) => `<a href="${sideUrl(j)}"${j === i ? ' aria-current="true"' : ''}>${x.name}</a>`).join('')}</nav>` : ''}
   <ol class="tracks list">${sides[i].tracks.map((t, j) => `<li><a href="#/proyectos/${t}" data-code="${sides[i].letter}${j+1}">${catalog[t][0]}<span>${catalog[t][1]}<i>${sides[i].letter}${j+1}</i></span></a></li>`).join('')}</ol>`;
+const hand = (w, t) => `<span class="m" style="--w:url(/rebrand/assets/web/disco/${w}.webp);--r:${{ proyectos:'497/250', 'sobre-mi':'491/250', experiencia:'580/250', contacto:'495/250' }[w]}">${t}</span>`;   // palabra escrita a mano
 const back = '<a class="back" href="#/">← Volver al menú</a>';
 const skills = [
   ['Identidad y branding','Sistemas de marca, dirección de arte y aplicación en cualquier soporte: digital, textil o impreso.','Illustrator, Photoshop, InDesign'],
@@ -386,20 +397,20 @@ const skills = [
   ['Formación en 3D','Personaje, producto y entornos VR. Una base técnica que me permite entenderme con equipos 3D.','Maya, ZBrush, Substance Painter, Blender, Unity']
 ];
 const pages = {
-  '': `<h2 tabindex="-1">Menú</h2><ol class="tracks big">
-    <li><a href="#/proyectos" data-code="A1">Proyectos<span>A1</span></a></li><li><a href="#/sobre-mi" data-code="A2">Sobre mí<span>A2</span></a></li>
-    <li><a href="#/experiencia" data-code="A3">Experiencia<span>A3</span></a></li><li><a href="#/contacto" data-code="A4">Contacto<span>A4</span></a></li></ol>`,
+  '': `<h2 class="menu" tabindex="-1">Menú</h2><ol class="tracks big">
+    <li><a href="#/proyectos" data-code="A1">${hand('proyectos','Proyectos')}<span>A1</span></a></li><li><a href="#/sobre-mi" data-code="A2">${hand('sobre-mi','Sobre mí')}<span>A2</span></a></li>
+    <li><a href="#/experiencia" data-code="A3">${hand('experiencia','Experiencia')}<span>A3</span></a></li><li><a href="#/contacto" data-code="A4">${hand('contacto','Contacto')}<span>A4</span></a></li></ol>`,
   'proyectos': null,
-  'sobre-mi': `${back}<h2 tabindex="-1">Sobre mí</h2><img class="foto" src="/rebrand/assets/web/foto.webp" alt="Jorge Cabrera">
-    <p>Soy diseñador multimedia en Zaragoza. Desde 2021 llevo la identidad y la comunicación visual de Peña Fragatina, un club de fútbol aragonés. Desde marzo de 2026 formo parte del equipo de Comunicación de hiberus, donde produzco contenido multimedia para campañas internas y externas.</p>
+  'sobre-mi': `${back}<h2 tabindex="-1">${hand('sobre-mi','Sobre mí')}</h2><img class="foto" src="/rebrand/assets/web/foto.webp" alt="Jorge Cabrera">
+    <p>Soy digital designer en Zaragoza: marca, producción audiovisual, UX/UI e IA generativa. Desde 2021 llevo la identidad y la comunicación visual de Peña Fragatina, un club de fútbol aragonés. Desde marzo de 2026 formo parte del equipo de Comunicación de hiberus, donde produzco piezas audiovisuales y gráficas para campañas internas y externas.</p>
     <p>Mi terreno es el branding con carácter: marcas para deporte y cultura que funcionan igual en una camiseta, en un cartel o en una animación de logo. A eso le sumo un proceso con IA generativa con el que produzco vídeo, audio e imagen que antes habrían necesitado un equipo entero.</p>
     <h3>Lo que hago</h3><dl class="skills">${skills.map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<span>${c}</span></dd></div>`).join('')}</dl>
     <h3>He trabajado con</h3><ul class="logos">${[['hiberus','hiberus'],['acbp','ACBP'],['pena','Peña Fragatina'],['mvp','MVP Academy']].map(([f, n]) => `<li><img src="/rebrand/assets/web/logo-${f}.png" alt="${n}"></li>`).join('')}</ul>`,
   'experiencia': null,                                  // no vive en la solapa: suena en el tocadiscos
-  'contacto': `${back}<h2 tabindex="-1">Contacto</h2><p>Disponible para proyectos, colaboraciones y nuevas oportunidades.</p>
+  'contacto': `${back}<h2 tabindex="-1">${hand('contacto','Contacto')}</h2><p>Disponible para proyectos, colaboraciones y nuevas oportunidades.</p>
     <form id="form" action="https://formspree.io/f/xeewprjy" method="POST"><label>Nombre<input type="text" name="name" autocomplete="name" required></label><label>Email<input type="email" name="email" autocomplete="email" required></label>
     <label class="wide">¿Qué tienes en mente?<textarea name="message" rows="4" required></textarea></label><button>Enviar</button><small>Al enviar aceptas la <a href="/privacidad.html">política de privacidad</a>.</small><p class="wide error" role="alert"></p></form>
-    <ul class="links"><li><a href="mailto:jcabreracarrasquer@gmail.com">jcabreracarrasquer@gmail.com</a></li><li><a href="https://www.linkedin.com/in/jorge-cabrera-carrasquer-6bb2b6380" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://www.instagram.com/jcabreradesign/" target="_blank" rel="noopener">Instagram</a></li><li>Zaragoza, Aragón</li></ul>`
+    <ul class="links"><li><a href="mailto:jcabreracarrasquer@gmail.com">jcabreracarrasquer@gmail.com</a></li><li><a href="https://www.linkedin.com/in/jorgecabreradesign" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://www.instagram.com/jcabreradesign/" target="_blank" rel="noopener">Instagram</a></li><li>Zaragoza, Aragón</li></ul>`
 };
 /* De ahora hacia atrás. Color y logo de cada single, provisionales. work: proyectos que se abren desde ahí */
 const jobs = [
@@ -528,6 +539,174 @@ const openSleeve = instant => {
   if (tween) tween.progress(1);
   intro.progress(1);
 };
+
+/* ── EL NOMBRE PRENDE ──
+   El ratón (o el dedo) calienta las letras: se ponen incandescentes, sueltan llamas y chispas, quedan en brasa y vuelven a su color.
+   Va en su propio lienzo, encima del nombre, y solo trabaja mientras queda algo caliente */
+const BRASA = { radio:.026, dura:1, chispas:1 };          // tamaño de la llama (1 = el ancho de la portada), cuánto tarda en apagarse, cantidad de chispas
+const brasa = (box, kit, noise, name, mask, live) => {
+  const [X, Y, W, H] = [.25, .19, .50, .50], [bx, by, bw, bh] = [.31, .375, .38, .286], G = 128;      // zona del lienzo y caja del rótulo, en partes de la portada
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias:false, depth:false, powerPreference:'low-power' }); if (!gl) return;
+  cv.style.cssText = `left:${X*100}%;top:${Y*100}%;width:${W*100}%;height:${H*100}%`;
+  const { make, tex } = kit(gl), vec = a => `vec${a.length}(${a.map(v => v.toFixed(4)).join()})`;
+  const body = make('attribute vec4 a; varying vec2 p; void main(){ p = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a.xy,0.,1.); }', `
+    const vec4 R = ${vec([X, Y, W, H])}, K = ${vec([bx, by, bw, bh])};
+    float vn(vec2 q){ vec2 i = floor(q), f = q-i; f = f*f*(3.-2.*f); vec4 h = texture2D(A,(i+.5)/256.); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+    float fbm(vec2 q){ return (vn(q)*.5+vn(q*2.03+3.1)*.27+vn(q*4.1+7.3)*.15)/.92; }
+    float txt(vec2 c){ return texture2D(B,(c-K.xy)/K.zw).a; }
+    float heat(vec2 c){ return texture2D(C,(c-R.xy)/R.zw).r*1.5; }
+    void main(){
+      vec2 c = R.xy+p*R.zw; float T = heat(c), a = txt(c), n = fbm(c*75.+vec2(0.,t*.8)), g = fbm(c*150.+vec2(t*.12,t*.3));
+      float e = n*.40+.02, burnt = smoothstep(e,e+.06,T), rim = smoothstep(e-.07,e,T)*(1.-smoothstep(e+.02,e+.20,T)), vein = pow(1.-abs(g*2.-1.),4.);
+      vec3 coal = vec3(.085,.022,.014)+vec3(1.,.34,.05)*vein*(.45+1.1*T), white = mix(vec3(1.,.56,.15),vec3(1.,.97,.83),smoothstep(.65,1.15,T+n*.35));
+      vec3 ink = mix(coal,white,smoothstep(.50,.88,T+(n-.5)*.45))+vec3(1.,.50,.12)*rim; float cover = a*max(burnt,rim);
+      /* llamas: el calor de las letras de más abajo, arrastrado hacia arriba */
+      float f = 0., sway = (fbm(c*38.+vec2(3.,t*1.9))-.5)*.030; float j = texture2D(A,(floor(gl_FragCoord.xy)+.5)/256.).y; for (int i = 0; i < 14; i++) { float k = (float(i)+j)/14.; vec2 s = c+vec2(sway*k,k*.050); f += txt(s)*heat(s)*(1.-k*.72)*.571; }
+      float fl = smoothstep(.30,1.25,f*.42*(.15+1.75*fbm(c*vec2(62.,40.)+vec2(0.,t*3.4))));
+      vec3 glow = mix(vec3(.90,.20,.03),vec3(1.,.82,.38),fl)*fl + vec3(1.,.36,.07)*texture2D(D,c).b*min(T,1.)*.42;
+      gl_FragColor = vec4(ink*cover+glow*(1.-cover*.75), min(1.,cover+fl*.35));
+    }`);
+  const dots = make(`attribute vec4 a; uniform float q; varying float al; void main(){ al = a.w; gl_Position = vec4((a.x-${X.toFixed(3)})/${W.toFixed(3)}*2.-1., 1.-(a.y-${Y.toFixed(3)})/${H.toFixed(3)}*2., 0., 1.); gl_PointSize = max(3.,a.z*q); }`,
+    `varying float al; void main(){ float d = length(gl_PointCoord-.5)*2.; float k = smoothstep(.42,.18,d)+.28*pow(max(0.,1.-d),2.); gl_FragColor = vec4(mix(vec3(1.,.32,.06),vec3(1.,.90,.62),al),0.)*k*min(1.,al*1.6); }`);
+  const T = [tex(noise, 256, true), tex(name), tex(new Uint8Array(G*G*4), G), tex(mask)]; T.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D, x); });
+  const quad = gl.createBuffer(), pts = gl.createBuffer(); gl.enableVertexAttribArray(0); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  /* dónde hay letra, para que las chispas salgan de ella */
+  const c2 = document.createElement('canvas'); c2.width = c2.height = G; const x2 = c2.getContext('2d', { willReadFrequently:true }); x2.drawImage(name, (bx-X)/W*G, (by-Y)/H*G, bw/W*G, bh/H*G);
+  const ink = x2.getImageData(0, 0, G, G).data; let h = new Float32Array(G*G), h2 = new Float32Array(G*G); const px = new Uint8Array(G*G*4);
+  let id = 0, last = 0, rest = 0, t = 0, r = null, sparks = [], from = null, at = null, until = 0;
+  const size = () => { r = cv.getBoundingClientRect(); const w = Math.round(Math.min(1500, r.width*Math.min(devicePixelRatio || 1, 2))); if (cv.width !== w) cv.width = cv.height = w; };
+  const drop = (u, v, add) => {                            // calor en un punto de la rejilla
+    const rad = BRASA.radio/W*G, n = Math.ceil(rad*2.2);
+    for (let j = Math.max(0, Math.floor(v-n)); j <= Math.min(G-1, v+n); j++) for (let i = Math.max(0, Math.floor(u-n)); i <= Math.min(G-1, u+n); i++) { const k = j*G+i; h[k] = Math.min(1.35, h[k] + add*Math.exp(-((i-u)**2 + (j-v)**2)/(rad*rad))); }
+    if (sparks.length < 160 && Math.random() < .5*BRASA.chispas) { const a = Math.random()*6.283, d = Math.random()*rad*1.1, i = Math.round(u+Math.cos(a)*d), j = Math.round(v+Math.sin(a)*d);
+      if (i >= 0 && j >= 0 && i < G && j < G && ink[(j*G+i)*4+3] > 90) sparks.push({ x:X+i/G*W, y:Y+j/G*H, u:(Math.random()-.5)*.05, v:-.05-Math.random()*.10, s:3+Math.random()**3*7, l:0, m:.6+Math.random()*1.1, f:Math.random()*6 }); }
+  };
+  const step = now => {                                    // 60 veces por segundo, vaya como vaya la pantalla
+    if (at && now < until) { const d = Math.hypot(at[0]-from[0], at[1]-from[1]), n = Math.min(24, Math.max(1, Math.ceil(d/1.5))); for (let i = 1; i <= n; i++) drop(from[0]+(at[0]-from[0])*i/n, from[1]+(at[1]-from[1])*i/n, d > 1 ? .34 : .085); from = at; }
+    const cool = 1 - .012/BRASA.dura, less = .0022/BRASA.dura; let max = 0;
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const k = j*G+i, dn = j < G-1 ? h[k+G] : 0, l = i ? h[k-1] : 0, e = i < G-1 ? h[k+1] : 0, u = j ? h[k-G] : 0; const v = Math.max(0, (h[k]*.86 + dn*.055 + l*.03 + e*.03 + u*.025)*cool - less); h2[k] = v; if (v > max) max = v; }
+    [h, h2] = [h2, h];
+    for (const s of sparks) { s.l += 1/60; s.u += Math.sin(t*5+s.f+s.y*60)*.0016; s.v -= .0006; s.u *= .985; s.x += s.u/60; s.y += s.v/60; } sparks = sparks.filter(s => s.l < s.m && s.y > Y);
+    return max;
+  };
+  const tick = now => {
+    id = 0; rest = Math.min(.1, rest + (now-last)/1000); last = now; let max = 1; while (rest >= 1/60) { rest -= 1/60; t += 1/60; max = step(now); }
+    if (!live() || (max < .004 && !sparks.length && now > until)) { h.fill(0); sparks = []; gl.clearColor(0,0,0,0); gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    let a = G, b = -1, c = G, d = -1; for (let j = 0, k = 0; j < G; j++) for (let i = 0; i < G; i++, k++) { const v = h[k]; px[k*4] = v*170; if (v > .004) { if (i < a) a = i; if (i > b) b = i; if (j < c) c = j; if (j > d) d = j; } }
+    gl.activeTexture(gl.TEXTURE2); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, G, G, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const N = cv.width; gl.viewport(0, 0, N, N); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (b >= a) { gl.enable(gl.SCISSOR_TEST); const q = N/G; a = Math.max(0, a-5); c = Math.max(0, c-15); gl.scissor(a*q, N-(d+2)*q, (b-a+6)*q, (d-c+3)*q);      // solo se pinta la parte caliente
+      gl.useProgram(body.g); gl.uniform1f(body.t, t); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.SCISSOR_TEST); }
+    if (sparks.length) { gl.useProgram(dots.g); gl.uniform1f(dots.q, N/960); gl.enable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sparks.flatMap(s => [s.x, s.y, s.s, (1-s.l/s.m)*(.75+.25*Math.sin(s.f+s.l*22))])), gl.DYNAMIC_DRAW); gl.drawArrays(gl.POINTS, 0, sparks.length); gl.disable(gl.BLEND); }
+    id = requestAnimationFrame(tick);
+  };
+  const touch = e => {
+    if (!live()) return; if (!id) size(); if (!r.width) return;
+    const u = (e.clientX-r.left)/r.width*G, v = (e.clientY-r.top)/r.height*G, now = performance.now(); if (u < 0 || v < 0 || u > G || v > G) { until = 0; at = null; return; }
+    if (!at || now > until) from = [u, v]; at = [u, v]; until = now + (e.pointerType === 'mouse' ? 4000 : 350);      // con el ratón quieto encima sigue ardiendo un rato
+    if (!id) { last = now; rest = 0; id = requestAnimationFrame(tick); }
+  };
+  for (const n of ['pointermove', 'pointerdown']) addEventListener(n, touch, { passive:true });
+  document.documentElement.addEventListener('pointerleave', () => { until = 0; at = null; });
+  addEventListener('resize', () => { if (id) size(); }); cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(id); cv.remove(); });
+  box.append(cv);
+};
+
+/* ── FUEGO DE LA PORTADA ──
+   Mientras nadie hace scroll, el humo y las chispas se calculan en directo (misma fórmula que portadas/generar.js, que en el segundo 0 da la portada tal cual).
+   Al empezar el scroll se funde con la imagen fija y se para. Sin WebGL, o con las animaciones reducidas, queda la imagen fija */
+const FUEGO = { humo:1, chispas:1 };                       // velocidades: 2 es el doble de rápido
+if (!reduce) entered.then(() => setTimeout(async () => {
+  const box = $('fuego'), cv = document.createElement('canvas'), top = () => scrollY < 4;
+  const gl = cv.getContext('webgl', { alpha:true, antialias:false, depth:false, powerPreference:'low-power', failIfMajorPerformanceCaveat:true });
+  if (!gl) return;
+  const img = async f => { const i = new Image(); i.src = `/rebrand/assets/web/disco/${f}.webp`; await i.decode(); return i; };
+  let mask, name; try { mask = await img('fuego'); name = await img('rotulo'); box.querySelector('div').style.backgroundImage = `url(${name.src})`; } catch { return; }
+  const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t; return ((t ^ t>>>14)>>>0)/4294967296; };
+  const HEAD = 'precision highp float; varying vec2 p; uniform float t; uniform sampler2D A, B, C, D;';
+  const kit = gl => ({ make:(v, f) => { const g = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, HEAD + f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(g, h); }
+    gl.bindAttribLocation(g, 0, 'a'); gl.linkProgram(g); if (!gl.getProgramParameter(g, gl.LINK_STATUS)) throw Error(gl.getAttachedShaders(g).map(h => gl.getShaderInfoLog(h)).join() + gl.getProgramInfoLog(g));
+    const u = n => gl.getUniformLocation(g, n); gl.useProgram(g); ['A', 'B', 'C', 'D'].forEach((n, i) => gl.uniform1i(u(n), i)); return { g, t:u('t'), q:u('q') }; },
+    tex:(data, w, near) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x);
+      if (data instanceof Image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, data); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, w, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, near ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, near ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_WRAP_S, near ? gl.REPEAT : gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, near ? gl.REPEAT : gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return x; } }), { make, tex } = kit(gl);
+  const FLAT = 'attribute vec4 a; varying vec2 p; void main(){ p = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a.xy,0.,1.); }';
+  let smoke, final, dots;
+  try {
+    smoke = make(FLAT, `
+      float vn(vec2 q){ vec2 i = floor(q), f = q-i; f = f*f*(3.-2.*f); vec4 h = texture2D(A,(i+.5)/256.); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+      float fbm(vec2 q, int o){ float s=0., a=.5, k=0.; for(int i=0;i<6;i++){ if(i>=o) break; s+=a*vn(q); k+=a; a*=.5; q=vec2(q.x*1.6-q.y*1.2+3.1, q.x*1.2+q.y*1.6+7.3); } return s/k; }
+      float ss(float a, float b, float x){ return smoothstep(a,b,x); }
+      void main(){
+        vec2 P = p*2.-1.; float X=P.x, Y=P.y;
+        float wx = fbm(P*1.7+vec2(5.,2.+t*.10),4), wy = fbm(P*1.7+vec2(15.+t*.05,9.+t*.075),4);
+        float n = fbm(P*2.4+vec2(wx,wy)*2.3+vec2(0.,1.5+t*.17),6);
+        float w2 = fbm(P*3.1+vec2(31.,7.+t*.16),4)-.5, w3 = fbm(P*3.1+vec2(3.+t*.07,47.+t*.12),4)-.5, low = ss(-.05,.4,Y), am = (30.+60.*low)/1500.;
+        float m = texture2D(B,p+vec2(w2,w3)*am).r*(1.-.75*low);
+        float D = length(vec2(X*.8,(Y+.16)*.82)), f = exp(-D*D*2.6), pulse = 1. + .16*(vn(vec2(t*.55+.5,3.5))-vn(vec2(.5,3.5))) + .07*(vn(vec2(t*2.3+.5,8.5))-vn(vec2(.5,8.5)));
+        float v = (f*(.32+.86*ss(.26,.8,n)) + f*f*.16)*pulse;
+        v *= 1. - m*(.30+.26*ss(.3,.7,fbm(P*4.+vec2(9.,3.+t*.2),4))); v *= 1.-.62*ss(.16,.95,Y);
+        float k = clamp(v,0.,.9999)*6.; vec3 c = vec3(7.,4.,4.);
+        c = mix(c,vec3(30.,8.,6.),clamp(k,0.,1.)); c = mix(c,vec3(92.,18.,9.),clamp(k-1.,0.,1.)); c = mix(c,vec3(170.,42.,14.),clamp(k-2.,0.,1.));
+        c = mix(c,vec3(224.,94.,30.),clamp(k-3.,0.,1.)); c = mix(c,vec3(250.,164.,76.),clamp(k-4.,0.,1.)); c = mix(c,vec3(255.,214.,146.),clamp(k-5.,0.,1.));
+        gl_FragColor = vec4(c/255.,1.);
+      }`);
+    final = make(FLAT, `
+      float h(vec2 q){ q = fract(q*vec2(.1031,.1030)); q += dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x*7.13); }
+      void main(){
+        vec3 c = texture2D(A,vec2(p.x,1.-p.y)).rgb, s = vec3(.549,.110,.0235); float a = texture2D(B,p).b;
+        c *= mix(vec3(1.),s,a); c *= mix(vec3(1.),s,a);
+        c *= 1.-.5*smoothstep(.75,1.42,length(p*2.-1.));
+        c += (h(gl_FragCoord.xy)+h(gl_FragCoord.yx+91.7)-1.)*.046*(.45+.55*min(1.,c.r*2.83));
+        gl_FragColor = vec4(c,1.);
+      }`);
+    /* chispas: suben, se balancean y parpadean */
+    dots = make(`attribute vec4 a; uniform float t, q; varying float al; varying vec3 col;
+      void main(){ float r = fract(a.w*7.31), v = 26.+90.*r*r+a.z*9., y = 1420.-mod(1420.-a.y+v*t,1360.), w = a.w*40.;
+        float x = a.x + (sin(t*(.5+r)+w)-sin(w))*(16.+22.*r) + (sin(t*1.9+w*3.)-sin(w*3.))*5.;
+        al = (.35+.6*fract(a.w*3.7))*(.72+.28*sin(t*(4.+6.*r)+w))*smoothstep(60.,300.,y)*(1.-smoothstep(1180.,1420.,y)); col = fract(a.w*13.7)<.4 ? vec3(1.,.84,.56) : vec3(.96,.45,.18);
+        gl_Position = vec4(x/750.-1.,1.-y/750.,0.,1.); gl_PointSize = max(3.,a.z*q*7.); }`,
+      `varying float al; varying vec3 col; void main(){ float d = length(gl_PointCoord-.5)*2.; float k = smoothstep(.36,.2,d) + .20*pow(max(0.,1.-d),2.); gl_FragColor = vec4(col,1.)*k*al; }`);
+  } catch (e) { console.warn('fuego', e); return; }
+  const perm = new Uint8Array(512); { const r = rng(11), a = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = r()*(i+1)|0; [a[i], a[j]] = [a[j], a[i]]; } for (let i = 0; i < 512; i++) perm[i] = a[i&255]; }
+  const h = (i, j) => perm[(perm[i&255]+j)&255], noise = new Uint8Array(262144);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) noise.set([h(i,j), h(i+1,j), h(i,j+1), h(i+1,j+1)], (j*256+i)*4);
+  const tNoise = tex(noise, 256, true), tMask = tex(mask), fbo = gl.createFramebuffer(); let tSmoke = null;
+  const R = rng(5), P = []; for (let i = 0; i < 150; i++) { const a = R()*6.283, D = (.2+R()*.95)*660, s = .6+R()**4*3; R(); R(); R(); R(); P.push(750+Math.cos(a)*D, 640+Math.sin(a)*D*.95, s, (i*.6180339)%1); }
+  const quad = gl.createBuffer(), pts = gl.createBuffer(); gl.enableVertexAttribArray(0); gl.enable(gl.SCISSOR_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW);
+  const bind = (n, x) => { gl.activeTexture(gl.TEXTURE0+n); gl.bindTexture(gl.TEXTURE_2D, x); };
+  let N = 0, M = 0, cut = [0,0,1,1], q = 1, t = 0, last = 0, drawn = -1, id = 0, off = 0, slow = 0, seen = 0;
+  const size = () => {                                     // solo se dibuja la parte de la portada que cabe en pantalla, con un margen
+    const r = box.getBoundingClientRect(); if (!r.width) return;
+    N = Math.round(Math.min(2000, r.width*Math.min(devicePixelRatio || 1, 1.5))*(q < 1 ? .7 : 1)); M = Math.round((N > 1200 ? 640 : 460)*q); cv.width = cv.height = N;
+    const c = v => Math.min(1, Math.max(0, v)), l = c(-r.left/r.width - .06), e = c((innerWidth-r.left)/r.width + .06), u = c(-r.top/r.height - .06), d = c((innerHeight-r.top)/r.height + .06); cut = [l, 1-d, e-l, d-u];
+    if (tSmoke) gl.deleteTexture(tSmoke); tSmoke = tex(null, M); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tSmoke, 0); drawn = -1;
+  };
+  const pass = (o, w, a, b) => { gl.viewport(0, 0, w, w); gl.scissor(...cut.map(v => Math.round(v*w))); gl.useProgram(o.g); gl.uniform1f(o.t, o === dots ? t*FUEGO.chispas : t*FUEGO.humo); bind(0, a); bind(1, b); };
+  const draw = () => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    if (drawn < 0 || t - drawn > .03) { drawn = t; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); pass(smoke, M, tNoise, tMask); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }     // el humo, a 30 por segundo
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); pass(final, N, tSmoke, tMask); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); pass(dots, N, tNoise, tMask); gl.uniform1f(dots.q, N/1500); gl.drawArrays(gl.POINTS, 0, P.length/4); gl.disable(gl.BLEND);
+  };
+  const tick = now => {
+    id = 0; const dt = (now - last)/1000; last = now;
+    if (!top() && !off) { off = now; box.classList.remove('on'); }
+    if (off && now - off > 600) { off = 0; return; }        // ya se ve la imagen fija: se para del todo
+    if (dt < .25) { t += Math.min(dt, .05); seen++; if (dt > .03) slow++; }
+    if (seen > 60) { if (slow > 40) { if (q < .6) { box.remove(); removeEventListener('scroll', wake); return; } q *= .65; size(); } seen = slow = 0; }                    // si el equipo no llega, menos resolución; si aun así no llega, imagen fija
+    draw(); id = requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!top() || !box.isConnected) return; off = 0; if (!id) { last = performance.now(); size(); draw(); id = requestAnimationFrame(tick); } box.classList.add('on'); };
+  cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(id); box.remove(); });
+  box.prepend(cv); try { brasa(box, kit, noise, name, mask, () => box.classList.contains('on') && box.isConnected); } catch (e) { console.warn('brasa', e); }
+  addEventListener('scroll', wake, { passive:true }); addEventListener('resize', () => { if (id) size(); });
+  wake();
+}, 500));
 
 /* ── BRAZO: secuencia de renders ──
    0-6 se levanta del reposo · 7-20 gira en alto · 21-26 baja al surco · 26-89 recorre el disco · 90-121 se levanta desde 16 puntos del disco (dos alturas por punto) */
@@ -722,8 +901,11 @@ const liftNeedle = () => {
 
 /* ── PROYECTO ── */
 let came = null;                                        // carátula desde la que se entró a un proyecto
-const backLabel = t => { const l = $('turn').querySelector('.dorso .label').children;
-  [l[0].textContent, l[1].textContent] = t.slug === 'experiencia' ? ['A3', 'Experiencia'] : [sides[t.side].letter + (t.project+1), catalog[t.slug][0]]; };
+const print = (l, [code, name]) => { const [, , k = '', i = ''] = Object.values(catalog).find(c => c[0] === name) || [];
+  l.children[0].textContent = code; l.children[1].textContent = name; l.style.setProperty('--k', k); l.style.setProperty('--i', i);
+  const s = l.children[1]; s.style.fontSize = ''; if (s.scrollWidth > s.clientWidth) s.style.fontSize = 1.12*s.clientWidth/s.scrollWidth*.98 + 'em'; };   // los nombres largos, en una línea
+const deckText = t => t.slug === 'experiencia' ? ['A3', 'Experiencia'] : [sides[t.side].letter + (t.project+1), catalog[t.slug][0]];
+const backLabel = t => print($('turn').querySelector('.dorso .label'), deckText(t));
 /* al levantarse del plato, la galleta se endereza para poder leerla */
 const straighten = d => {
   const a = $('turn').querySelector('.spin').getAnimations()[0]; if (!a) return;
@@ -731,12 +913,11 @@ const straighten = d => {
 };
 const setLabel = t => {
   $('eject').textContent = t.slug !== 'experiencia' && came !== null ? '← Volver a Experiencia' : '← Sacar el disco';
-  if (t.slug === 'experiencia') { $('deckNum').textContent = 'A3'; $('deckName').textContent = 'Experiencia'; $('eject').href = '#/'; return; }
-  $('deckNum').textContent = sides[t.side].letter + (t.project+1); $('deckName').textContent = catalog[t.slug][0]; $('eject').href = came !== null ? '#/experiencia' : sideUrl(t.side); };
+  print($('deckNum').parentNode, deckText(t)); $('eject').href = t.slug === 'experiencia' ? '#/' : came !== null ? '#/experiencia' : sideUrl(t.side); };
 const fillFlow = start => {
   wall = null;
   const c = $('content'), k = jobs.length - 1; stop(); c.className = '';
-  c.innerHTML = `<div class="track" style="height:${100 + k*STEP*100}%"><div class="pin"><div class="flow"><h1 tabindex="-1">Experiencia</h1>
+  c.innerHTML = `<div class="track" style="height:${100 + k*STEP*100}%"><div class="pin"><div class="flow"><h1 tabindex="-1">${hand('experiencia','Experiencia')}</h1>
     <ol class="sr">${jobs.map(j => `<li>${j.role}. ${j.where}. ${j.when}. ${j.text}</li>`).join('')}</ol>
     ${jobs.map((j, i) => `<div class="single${j.work ? '' : ' still'}" data-i="${i}" style="--k:${j.color}" aria-hidden="true"><i class="mini"></i><i class="lomo"></i><i class="lomo d"></i><div class="front">${j.logo ? `<img src="/rebrand/assets/web/${j.logo}" alt="">` : `<b>${j.name}</b>`}</div></div>`).join('')}
     <div class="years" aria-hidden="true">${jobs.map((j, i) => `<span data-i="${i}">${j.years}</span>`).join('')}</div>
@@ -748,7 +929,7 @@ const fillFlow = start => {
 };
 $('content').addEventListener('click', e => { const el = flow && e.target.closest('[data-i]'); if (!el) return;
   const i = +el.dataset.i, w = jobs[i].work;
-  if (el.className.startsWith('single') && w && Math.abs(i - pos) < .3) location.hash = '#/proyectos/'+w[0];          // la del centro entra; las de los lados vienen al centro
+  if (el.className.startsWith('single') && w && Math.abs(i - pos) < .3) go('#/proyectos/'+w[0]);          // la del centro entra; las de los lados vienen al centro
   else goPiece(i); });
 /* con el dedo, la fila también se arrastra de lado */
 { let x0 = null, s0 = 0, side = false, v = 0, lx = 0; const c = $('content');
@@ -852,8 +1033,19 @@ addEventListener('resize', () => { if (zoom.open && wall) { gsap.set(zImg, { x:0
 
 /* ── NAVEGACIÓN ── */
 let cur = { section:null, side:-1, project:-1 }, discRot = 0, active;
+/* En el prototipo las direcciones son #/proyectos/x; al montar la web (publicar.js) pasan a ser /proyectos/x de verdad */
+const REAL = 'real' in document.documentElement.dataset;
+const here = () => (REAL ? location.pathname : location.hash.slice(1)).replace(/^\/|\/$/g, '');
+const go = url => { if (!REAL) location.hash = url; else if (url !== location.pathname) { history.pushState(null, '', url); route(); } };
+if (REAL) {
+  if (/^#\/./.test(location.hash)) history.replaceState(null, '', location.hash.slice(1));
+  addEventListener('popstate', route);
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="/"]');
+    if (!a || a.target || a.pathname.includes('.') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); go(a.getAttribute('href')); });
+}
 const parse = () => {
-  const [s='', p=''] = location.hash.replace(/^#\/?/, '').split('/');
+  const [s='', p=''] = here().split('/');
   const to = { section: s in pages ? s : '', side:-1, project:-1, slug:null };
   if (to.section === 'experiencia') { to.project = 0; to.slug = 'experiencia'; }
   if (to.section !== 'proyectos') return to;
@@ -865,7 +1057,7 @@ const parse = () => {
   return to;
 };
 const setPage = t => { $('page').innerHTML = t.section === 'proyectos' ? listPage(t.side) : pages[t.section] || pages['']; $('page').scrollTop = 0;
-  const on = $('page').querySelector('.sides [aria-current]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; };
+  if (t.section === 'proyectos') mark(t.slug || last(t)); const on = $('page').querySelector('.sides [aria-current]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; };
 
 /* contacto: se envía sin salir de la funda */
 $('page').addEventListener('submit', async e => {
@@ -878,9 +1070,33 @@ $('page').addEventListener('submit', async e => {
 
 /* galletas: la cara oculta recibe el texto nuevo y el disco da media vuelta */
 const faceText = t => t.section === 'proyectos' ? ['Cara '+sides[t.side].letter, sides[t.side].name] : t.section ? ['Cara B', titles[t.section]] : ['Cara A', 'Menú'];
-const writeFace = ([a, b]) => { const l = $('disc').querySelector((discRot/180) % 2 ? '.b' : '.a').querySelector('.label'); l.children[0].textContent = a; l.children[1].textContent = b; };
-const preview = e => { const a = e.target.closest && e.target.closest('a[data-code]'); if (cur.project < 0 && (cur.section === 'proyectos' || !cur.section)) writeFace(a ? [a.dataset.code, a.firstChild.textContent] : faceText(cur)); };
-for (const t of ['mouseover', 'mouseleave', 'focusin']) $('page').addEventListener(t, preview);
+const writeFace = text => print($('disc').querySelector((discRot/180) % 2 ? '.b' : '.a').querySelector('.label'), text);
+/* en la lista de proyectos, el disco lleva impresa la pieza del proyecto señalado; se queda la última */
+let printed = '';
+const pics = {}, pic = slug => { const e = document.createElement('div'); e.className = 'pic'; e.style.setProperty('--p', `url(/rebrand/assets/web/discos/${slug}.webp)`); return e; };
+const warm = list => { for (const s of list) if (!pics[s]) { pics[s] = new Image(); pics[s].src = `/rebrand/assets/web/discos/${s}.webp`; } };
+const last = t => sides[t.side].tracks.includes(printed) ? printed : sides[t.side].tracks[0];
+const face = () => $('disc').querySelector((discRot/180) % 2 ? '.b' : '.a');
+const press = slug => {                                  // imprime el disco; las imágenes se cruzan
+  printed = slug; const side = face(), old = [...side.querySelectorAll('.pic')], i = sides.findIndex(x => x.tracks.includes(slug));
+  if (old.length && old.at(-1).slug === slug) return;
+  const e = pic(slug); e.slug = slug; writeFace([sides[i].letter + (sides[i].tracks.indexOf(slug)+1), catalog[slug][0]]);
+  const swap = () => { if (printed !== slug || e.isConnected) return; side.append(e); setTimeout(() => { let p; while ((p = e.previousElementSibling) && p.className === 'pic') p.remove(); }, 320); };
+  warm([slug]); pics[slug].complete ? swap() : pics[slug].decode().then(swap, () => {});
+};
+const blank = () => face().querySelectorAll('.pic').forEach(e => e.remove());
+const mark = slug => { for (const a of $('page').querySelectorAll('.list a')) a.classList.toggle('on', a.hash ? a.hash.endsWith('/'+slug) : a.pathname.endsWith('/'+slug)); $('page').querySelector('.pitch').textContent = works[slug].lead; };
+const pick = slug => { if (cur.project < 0 && cur.section === 'proyectos' && $('page').querySelector('.pitch')) { mark(slug); press(slug); } };
+const slugOf = a => sides.flatMap(x => x.tracks).find(s => a.href.endsWith('/'+s));
+const preview = e => { const a = e.target.closest && e.target.closest('a[data-code]'); if (cur.project >= 0 || (e.pointerType && e.pointerType !== 'mouse')) return;
+  if (cur.section === 'proyectos') { if (a) pick(slugOf(a)); } else if (!cur.section) writeFace(a ? [a.dataset.code, a.firstChild.textContent] : faceText(cur)); };
+for (const t of ['pointerover', 'pointerleave', 'focusin']) $('page').addEventListener(t, preview);
+$('disc').addEventListener('click', e => { if (e.target.className === 'pic' && cur.project < 0) go('#/proyectos/'+printed); });
+/* sin ratón: al deslizar la lista, el disco va pasando los proyectos; si la lista cabe entera, sigue al dedo */
+if (matchMedia('(hover:none)').matches) {
+  $('page').addEventListener('scroll', e => { const p = e.currentTarget, L = p.querySelectorAll('.list a'), h = p.scrollHeight - p.clientHeight; if (L.length && h > 30 && cur.project < 0) pick(slugOf(L[Math.round(Math.min(1, Math.max(0, p.scrollTop/h))*(L.length-1))])); }, { passive:true });
+  $('page').addEventListener('touchmove', e => { const p = e.currentTarget; if (p.scrollHeight - p.clientHeight > 30) return; const o = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY), a = o && o.closest('.list a'); if (a) pick(slugOf(a)); }, { passive:true });
+}
 
 function route(first) {
   zClose(true);
@@ -889,7 +1105,8 @@ function route(first) {
   else if (to.project < 0) came = null;
   else if (from.slug === 'experiencia' && flow) came = Math.round(pos);
   if (active) { active.progress(1); active = null; }
-  document.querySelectorAll('header nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#/'+to.section));
+  document.querySelectorAll('header nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/'+to.section));
+  document.title = to.project >= 0 && to.slug in catalog ? catalog[to.slug][0] + ' — Jorge Cabrera' : titles[to.section] ? titles[to.section] + ' — Jorge Cabrera' : 'Jorge Cabrera — Digital Designer';
   const deep = to.section !== '';
   if (deep && intro.progress() < .95) {                 // salto directo: sin pasar por el giro
     openSleeve(true);
@@ -901,10 +1118,10 @@ function route(first) {
   /* solapa y giro del disco */
   if ((to.section !== from.section || to.side !== from.side) && (first === true || to.slug !== 'experiencia')) {
     const inside = to.section === from.section;            // cambio de disciplina: más rápido
-    if (first === true) { discRot = deep ? 180 : 0; writeFace(faceText(to)); setPage(to); gsap.set('#disc', { rotationY:discRot }); }
+    if (first === true) { discRot = deep ? 180 : 0; writeFace(faceText(to)); setPage(to); if (to.section === 'proyectos') press(to.slug || last(to)); gsap.set('#disc', { rotationY:discRot }); }
     else {
-      discRot += 180;
-      writeFace(faceText(to));
+      discRot += 180; blank();
+      writeFace(faceText(to)); if (to.section === 'proyectos') press(to.slug || last(to));       // la cara nueva ya sale impresa
       const q = inside ? .85 : 1;                          // se levanta de la funda, da la vuelta en el aire y se vuelve a posar
       tl.to('#disc', { z:() => $('book').offsetWidth*.5, rotationX:10, duration:D(.44*q), ease:'power2.out' }, 0)
         .to('#disc', { rotationY:discRot, duration:D(.76*q), ease:'power2.inOut' }, D(.12*q))
@@ -927,6 +1144,7 @@ function route(first) {
     if (first === true) { $('camera').offsetWidth; $('camera').style.transition = ''; gsap.set('#book', { autoAlpha:0 }); gsap.set('#deckDisc', LAND()); contact(); entered.then(() => { if (cur === to) dropNeedle(); }); }
     else {
       gsap.set('#disc', { autoAlpha:0 });
+      if (from.section === 'proyectos') { const e = pic(to.slug); e.style.animation = 'none'; $('turn').append(e); printed = to.slug; tl.to(e, { opacity:0, duration:D(.6), ease:'power1.in' }, D(.1)).add(() => e.remove()); }     // la imagen se deshace y queda el vinilo negro
       tl.fromTo('#deckDisc', inSleeve(), { ...hover(), duration:D(.8), ease:'power2.inOut' }, 0)   // sale de la funda
         .to('#book', { autoAlpha:0, duration:D(.4) }, 0)
         .to('#deckDisc', { rotationX:0, duration:D(.55), ease:'power2.inOut' }, D(.75))             // se vuelca
@@ -953,14 +1171,14 @@ function route(first) {
       .add(() => $('camera').classList.remove('down'), D(.95))
       .to('#book', { autoAlpha:1, duration:D(.4) }, D(1.1))
       .to('#deckDisc', { ...inSleeve(), duration:D(.7), ease:'power2.inOut' }, D(1))
-      .add(() => { gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
+      .add(() => { if (cur.section === 'proyectos') { blank(); pick(from.slug); } gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
   }
 }
 $('home').addEventListener('click', () => { if (!cur.section) window.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });
 addEventListener('hashchange', route);
 ScrollTrigger.addEventListener('refresh', () => { if (cur.section && intro) openSleeve(true); });      // al cambiar el tamaño, la funda sigue abierta
 addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.matches('input, textarea')) e.target.blur();      // no perder lo escrito
-  else if (e.key === 'Escape' && !$('zoom').open && cur.section) location.hash = cur.project >= 0 ? $('eject').hash : '#/'; });
+  else if (e.key === 'Escape' && !$('zoom').open && cur.section) go(cur.project >= 0 ? $('eject').getAttribute('href') : '#/'); });
 addEventListener('load', () => { history.scrollRestoration = 'manual'; ScrollTrigger.refresh(); route(true); });
 </script>
 </body>

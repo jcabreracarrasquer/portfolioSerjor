@@ -1,9 +1,117 @@
 {
-  "version": 2,
-  "builds": [
-    { "src": "**", "use": "@vercel/static" }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node rebrand/publicar.js",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/projects/tfg.html",
+      "destination": "/proyectos/depropio",
+      "permanent": true
+    },
+    {
+      "source": "/projects/tfg",
+      "destination": "/proyectos/depropio",
+      "permanent": true
+    },
+    {
+      "source": "/projects/fragatina.html",
+      "destination": "/proyectos/pena-fragatina",
+      "permanent": true
+    },
+    {
+      "source": "/projects/fragatina",
+      "destination": "/proyectos/pena-fragatina",
+      "permanent": true
+    },
+    {
+      "source": "/projects/beyond.html",
+      "destination": "/proyectos/beyond-reality",
+      "permanent": true
+    },
+    {
+      "source": "/projects/beyond",
+      "destination": "/proyectos/beyond-reality",
+      "permanent": true
+    },
+    {
+      "source": "/projects/torneoF7.html",
+      "destination": "/proyectos/torneo-f7",
+      "permanent": true
+    },
+    {
+      "source": "/projects/torneoF7",
+      "destination": "/proyectos/torneo-f7",
+      "permanent": true
+    },
+    {
+      "source": "/projects/mvp.html",
+      "destination": "/proyectos/mvp-academy",
+      "permanent": true
+    },
+    {
+      "source": "/projects/mvp",
+      "destination": "/proyectos/mvp-academy",
+      "permanent": true
+    },
+    {
+      "source": "/projects/graficas.html",
+      "destination": "/proyectos/freelance",
+      "permanent": true
+    },
+    {
+      "source": "/projects/graficas",
+      "destination": "/proyectos/freelance",
+      "permanent": true
+    },
+    {
+      "source": "/projects/ikea.html",
+      "destination": "/proyectos/ikea",
+      "permanent": true
+    },
+    {
+      "source": "/projects/ikea",
+      "destination": "/proyectos/ikea",
+      "permanent": true
+    },
+    {
+      "source": "/projects/bagon.html",
+      "destination": "/proyectos/bagon",
+      "permanent": true
+    },
+    {
+      "source": "/projects/bagon",
+      "destination": "/proyectos/bagon",
+      "permanent": true
+    },
+    {
+      "source": "/projects/portfolio.html",
+      "destination": "/proyectos/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/projects/portfolio",
+      "destination": "/proyectos/portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/rebrand/:path*",
+      "destination": "/",
+      "permanent": false
+    }
   ],
-  "routes": [
-    { "src": "/(.*)", "dest": "/$1" }
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
   ]
 }

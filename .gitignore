@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 # Misc
 .DS_Store
 *.log
+
+# Web montada por rebrand/publicar.js
+dist/

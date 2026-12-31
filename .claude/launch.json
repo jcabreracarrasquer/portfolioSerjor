@@ -4,20 +4,47 @@
     {
       "name": "nextjs-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "instacm",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "../instaCM", "run", "dev", "--", "-p", "3001"],
+      "runtimeArgs": [
+        "--prefix",
+        "../instaCM",
+        "run",
+        "dev",
+        "--",
+        "-p",
+        "3001"
+      ],
       "port": 3001
     },
     {
       "name": "static",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["serve", ".", "-p", "5500"],
+      "runtimeArgs": [
+        "serve",
+        ".",
+        "-p",
+        "5500"
+      ],
       "port": 5500
+    },
+    {
+      "name": "final",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "serve",
+        "dist",
+        "-p",
+        "5501"
+      ],
+      "port": 5501
     }
   ]
 }
