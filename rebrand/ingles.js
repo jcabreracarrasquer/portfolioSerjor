@@ -110,7 +110,8 @@ const RUTAS = { 'proyectos':'projects', 'sobre-mi':'about', 'experiencia':'exper
 
 /* devuelve index.html en inglés y la lista de lo que no cuadra */
 const traducir = src => {
-  const faltas = [];
+  const faltas = [], archivos = [];
+  src = src.replace(/\['([^']+)',(?=\s*[\d.])/g, (m, f) => `['\0${archivos.push(f) - 1}\0',`);      // los nombres de archivo no se traducen
   const pares = [["'", "'"], ['"', '"'], ['>', '<'], ['`', '`']];
   for (const [es, en] of Object.entries(TEXTOS)) {
     let n = 0;
@@ -119,7 +120,7 @@ const traducir = src => {
   }
   for (const [es, en] of TROZOS) { if (!src.includes(es)) faltas.push('ya no está en index.html: ' + es); src = src.replaceAll(es, en); }
   for (const [es, en] of Object.entries(RUTAS)) src = src.replaceAll('#/' + es, '#/' + en);
-  return { src, faltas };
+  return { src:src.replace(/\0(\d+)\0/g, (m, i) => archivos[i]), faltas };
 };
 /* textos que se ven y han salido iguales en los dos idiomas sin estar en IGUAL */
 const sinTraducir = (es, en) => {

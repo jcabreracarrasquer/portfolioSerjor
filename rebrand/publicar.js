@@ -1,6 +1,6 @@
 /* Monta la web final en ../dist a partir de rebrand/index.html: solo lo que se usa, con una página de verdad por sección y proyecto.
    Uso: node rebrand/publicar.js  ·  Vercel lo ejecuta solo en cada subida (vercel.json) */
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const SITE = 'https://jcabreradesign.com', ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'dist');
 const { traducir, sinTraducir, RUTAS } = require('./ingles.js');
 const src = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
@@ -12,6 +12,8 @@ const read = s => { const from = s.indexOf('/* ── CONTENIDO ── */'), to 
   return vm.runInNewContext(s.slice(from, to) + ';({ catalog, sides, works, titles, pages, jobs })'); };
 const ES = read(src), { src:srcEn, faltas } = traducir(src), EN = read(srcEn), { sides, works } = ES;
 faltas.push(...sinTraducir(ES, EN));
+const piezas = c => JSON.stringify(Object.values(c.works).map(w => [w.base, w.thumbs, w.shots.map(x => [x[0], x[3]]), (w.all || []).map(x => x[0])]));
+if (piezas(ES) !== piezas(EN)) fail('la versión en inglés ha cambiado el nombre de algún archivo (rebrand/ingles.js)');
 if (faltas.length) { console.warn('⚠ versión en inglés (rebrand/ingles.js):\n  ' + faltas.join('\n  ')); if (!process.env.VERCEL) process.exitCode = 1; }      // en Vercel avisa, pero publica
 const slugs = sides.flatMap(x => x.tracks), text = h => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -29,16 +31,26 @@ const copy = (file, as = file) => {
   if (data.length < 200 && data.toString().startsWith('version https://git-lfs')) fail(file + ' es una etiqueta de LFS, no el archivo');
   write(as, data);
 };
-const tree = (dir, as) => { for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes:true })) e.isDirectory() ? tree(dir+'/'+e.name, as+'/'+e.name) : copy(dir+'/'+e.name, as+'/'+e.name); };
+/* los navegadores guardan las imágenes un día entero: cada carpeta lleva en su dirección una huella de lo que contiene, y así, si cambia una imagen, todo el mundo ve la nueva al momento */
+const marca = files => { const h = crypto.createHash('sha1'); for (const f of [...files].sort()) h.update(path.basename(f)).update(fs.readFileSync(path.join(ROOT, f))); return h.digest('hex').slice(0, 8); };
 
 /* archivos */
-tree('rebrand/assets/web', 'assets/web');
+const WEB = 'rebrand/assets/web', carpeta = {};
+for (const sub of ['', ...fs.readdirSync(path.join(ROOT, WEB), { withFileTypes:true }).filter(e => e.isDirectory()).map(e => e.name)]) {
+  const dir = WEB + (sub && '/' + sub), files = [];
+  (function ls(d) { for (const e of fs.readdirSync(path.join(ROOT, d), { withFileTypes:true })) e.isDirectory() ? sub && ls(d + '/' + e.name) : files.push(d + '/' + e.name); })(dir);
+  carpeta[sub] = sub === 'og' ? 'og' : (sub || 'web') + '.' + marca(files);                     // las de compartir, con dirección fija: otras webs las guardan
+  for (const f of files) copy(f, 'assets/web/' + carpeta[sub] + f.slice(dir.length));
+}
+for (const f of ['favicon-32.png', 'favicon.svg']) copy(WEB + '/' + f, 'assets/web/' + f);      // los usan las páginas de privacidad
 const used = new Set();
 for (const w of Object.values(works)) {
   for (const [f, , , film] of w.shots) used.add(w.base + (film && film.poster ? film.poster : f));
   for (const [f] of w.all || []) used.add(w.base + f + '.webp');
 }
-for (const f of used) copy(f.slice(1));
+const bases = {};
+for (const b of new Set(Object.values(works).map(w => w.base))) { const files = [...used].filter(f => f.startsWith(b)).map(f => f.slice(1)); bases[b] = b.slice(0, -1) + '.' + marca(files) + '/'; for (const f of files) copy(f, bases[b].slice(1) + f.slice(b.length - 1)); }
+const direcciones = h => { for (const [b, c] of Object.entries(bases)) h = h.replaceAll(b, c); return h.replace(/\/rebrand\/assets\/web\/(?:([\w-]+)\/)?/g, (m, sub) => { if (sub && !carpeta[sub]) fail('no existe la carpeta ' + m); return '/assets/web/' + carpeta[sub || ''] + '/'; }); };
 
 /* páginas: una pasada por idioma. La web en inglés vive en /en y es la misma, con los textos de ingles.js */
 const all = [], LANGS = {
@@ -48,9 +60,10 @@ const all = [], LANGS = {
 const urlOf = (lang, section, slug) => { const L = LANGS[lang]; return (L.base + (section ? '/' + L.ruta(section) : '') + (slug ? '/' + slug : '')) || '/'; };
 for (const [lang, L] of Object.entries(LANGS)) {
   const { catalog, works, titles, pages, jobs } = L.data, other = lang === 'es' ? 'en' : 'es', home = L.base || '/';
-  const shell = L.src.replace(/(["'`])#\/(?=\1)/g, '$1' + home).replace(/(["'`])#\//g, `$1${L.base}/`).replaceAll('/rebrand/assets/web/', '/assets/web/')
+  const shell = direcciones(L.src).replace(/(["'`])#\/(?=\1)/g, '$1' + home).replace(/(["'`])#\//g, `$1${L.base}/`)
     .replace(`<html lang="${lang}"`, `<html lang="${lang}" data-real`).replace('<meta name="robots" content="noindex">\n', '');
   if (/["'`(]#\/|\/rebrand/.test(shell.replace(/\/\*[\s\S]*?\*\//g, ''))) fail('quedan direcciones del prototipo sin convertir');
+  if (/\/assets\/projects\/[^/.]+\//.test(shell)) fail('hay imágenes de proyectos sin huella en la dirección');
   if (!shell.includes(`<html lang="${lang}" data-real`) || /noindex/.test(shell)) fail('no he podido preparar la cabecera');
   const links = slugs.map(s => `<li><a href="${urlOf(lang, 'proyectos', s)}">${catalog[s][0]}</a></li>`).join('');
   const menu = Object.entries(titles).map(([s, t]) => `<li><a href="${urlOf(lang, s)}">${t}</a></li>`).join('');
