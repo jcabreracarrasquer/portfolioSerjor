@@ -35,7 +35,7 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
 
   header { position:fixed; inset:0 0 auto 0; height:var(--head); z-index:20; display:flex; align-items:center; justify-content:space-between; padding:0 28px; font-size:14px; color:var(--light); }
   header nav { display:flex; gap:22px; }
-  header a { padding:8px 0; } #home svg { display:block; height:30px; width:auto; }
+  header a { padding:8px 0; white-space:nowrap; } #lang { opacity:.8; } #home svg { display:block; height:30px; width:auto; }
   header a:hover, header a[aria-current] { text-decoration:underline; text-underline-offset:5px; }
 
   #intro { height:560vh; }
@@ -134,6 +134,10 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   /* con la funda abierta se aparta al hueco de la izquierda, para que el disco no tape la cara */
   .camera:not(.down) .peluche { transform:translate(max(0px, 4vw - min(var(--home), var(--aside)) - var(--at)), calc(var(--F)*-.13)); }
   .camera:not(.down) .marco { transform:translateX(min(0px, var(--aside) - var(--home))); }
+  /* la cámara sobre los libros, a la derecha del tocadiscos. La imagen lleva ya su sombra (ver portadas/camara.js); mengua si falta sitio y con la funda abierta se aparta hacia el borde */
+  .libros { --C:min(var(--W)*.24, 50vw - var(--W)*.545 - 24px); position:absolute; left:calc(50% + var(--W)*.545 - var(--C)*.094); bottom:calc(var(--W)*.165 + (var(--W)*.24 - var(--C))*.5 - var(--C)*.109); width:calc(var(--C)*1.609); aspect-ratio:1030/558; background:url(/rebrand/assets/web/camara.webp) 0 0/100% 100%; transition:transform 1s cubic-bezier(.45,0,.2,1); }
+  .camera:not(.down) .libros { transform:translateX(max(0px, min(var(--S) + 14px, 50vw - var(--C)*1.07 - 24px)*.935 - var(--W)*.545)); }
+  @media (max-aspect-ratio:7/5) { .libros { display:none; } }
   /* el pivote del plato, recortado de la misma foto: asoma por el agujero del disco */
   .spindle { position:absolute; left:calc(50% - var(--W)*.0893); bottom:calc(var(--W)*.1796); width:calc(var(--W)*.0186); height:calc(var(--W)*.0201); border-radius:46% 46% 45% 45%/50% 50% 22% 22%;
     background:var(--img) calc(var(--W)*(.0893 - var(--iw)/2)) calc(var(--W)*(.1997 - var(--ih)))/calc(var(--W)*var(--iw)) calc(var(--W)*var(--ih)); }
@@ -245,21 +249,21 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   /* ── MÓVIL: la funda se abre hacia arriba ── */
   @media (max-width:760px), (orientation:portrait) {
     :root { --W:min(118vw,70svh); --img:url(/rebrand/assets/web/habitacion-vertical.webp); --iw:1.14983; --ih:2.16217; --S:min(92vw,calc((100svh - var(--head) - 24px)/2)); }
-    header { padding:0 16px; } header nav { gap:clamp(8px,3.4vw,14px); } header { font-size:clamp(12.5px,3.75vw,14px); }
+    header { padding:0 16px; } header nav { gap:clamp(7px,2.5vw,14px); } header { font-size:clamp(11px,3.5vw,14px); }
     .panel.front { transform-origin:center top; }
     .in-left { transform:rotateX(180deg); box-shadow:none; } .in-right { background-image:url(/rebrand/assets/web/disco/hoja-movil.webp); }
     .bar { left:16px; right:16px; }
     .tracks.list a { padding:10px 0; } .sides { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:16px; } .sides a { padding:9px 0; white-space:nowrap; }
     #form { grid-template-columns:1fr; } .foto { width:38%; margin-left:14px; }
     .flow { --t:min(90vw,560px); --b:60px; --x:200px; } .go { gap:6px; } .go a { padding:6px 14px; } .go a + a, .go a:has(+ a) { padding:6px 9px; font-size:13px; }
-    .camera .marco.marco { transform:none; } .peluche { display:none; }
+    .camera .marco.marco { transform:none; } .peluche, .libros { display:none; }
     .marco { --F:calc(var(--W)*.18); left:calc(1vw - var(--F)*.2); bottom:calc(var(--W)*.3262); height:calc(var(--F)*.86); }
     .wall > p { margin-bottom:24px; } #zoom .top { left:16px; right:16px; } #zoom .go-to { top:auto; bottom:14px; margin:0; height:56px; }
     .piece .block { height:auto; width:min(100%, var(--P)*var(--r)); max-height:var(--P); }
   }
   /* móviles bajitos: la entrada se compacta para no pisar el retrato */
   @media (max-width:760px) and (max-height:740px) { .piece:has(h1) { align-content:start; } .prev { margin-bottom:8px; } .piece h1 { font-size:36px !important; } .piece:has(h1) p { font-size:15px; line-height:1.4; margin-top:10px; } .narrow .piece .about.about { font-size:14px; margin-top:8px; } .narrow .piece .facts { margin-top:14px; gap:6px 24px; font-size:14px; } .narrow .piece .facts dt { font-size:13px; } }
-  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } .camera, .marco, .peluche { transition:none; } .tracks a { transition:none; } .pic { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { .spin { animation:none; } .camera, .marco, .peluche, .libros { transition:none; } .tracks a { transition:none; } .pic { animation:none; } }
 </style>
 </head>
 <body>
@@ -317,12 +321,13 @@ const entered = new Promise(go => {
     <a href="#/sobre-mi">Sobre mí</a>
     <a href="#/experiencia">Experiencia</a>
     <a href="#/contacto">Contacto</a>
+    <a href="#/" id="lang" hidden hreflang="en" lang="en" aria-label="English version">EN</a>
   </nav>
 </header>
 
 <div id="intro"></div>
 
-<div id="scene" aria-hidden="true"><div class="camera" id="camera"><div class="room"></div><div class="marco" id="marco"><div class="peluche"></div></div><canvas class="arm" id="arm"></canvas></div></div>
+<div id="scene" aria-hidden="true"><div class="camera" id="camera"><div class="room"></div><div class="marco" id="marco"><div class="peluche"></div></div><div class="libros" id="libros"></div><canvas class="arm" id="arm"></canvas></div></div>
 
 <main class="stage" id="stage">
   <div class="book" id="book">
@@ -783,7 +788,7 @@ let wall = null, len = 1, scrolled = 0;                  // wall: la pared de mi
 /* al llegar a la pared la vista sube: habitación y tocadiscos bajan a la vez */
 const tilt = { v:0 }; let tiltBack = null;
 let fade = 1;                                           // el retrato se retira mientras pasan las miniaturas y vuelve al final
-const setTilt = v => { tilt.v = v; $('marco').style.opacity = v ? (1 - v*fade).toFixed(3) : ''; const t = v ? `translate3d(0,${(v*U()*.215).toFixed(1)}px,0)` : ''; $('scene').style.transform = $('rig').style.transform = t; };
+const setTilt = v => { tilt.v = v; $('marco').style.opacity = $('libros').style.opacity = v ? (1 - v*fade).toFixed(3) : ''; const t = v ? `translate3d(0,${(v*U()*.215).toFixed(1)}px,0)` : ''; $('scene').style.transform = $('rig').style.transform = t; };
 let goal = 0, pos = 0, glide = null;                    // goal: dónde está el scroll; pos: lo que se pinta, que lo sigue muy de cerca
 const STEP = .7;                                        // pantallas de scroll por pieza
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
@@ -1035,17 +1040,23 @@ addEventListener('resize', () => { if (zoom.open && wall) { gsap.set(zImg, { x:0
 let cur = { section:null, side:-1, project:-1 }, discRot = 0, active;
 /* En el prototipo las direcciones son #/proyectos/x; al montar la web (publicar.js) pasan a ser /proyectos/x de verdad */
 const REAL = 'real' in document.documentElement.dataset;
-const here = () => (REAL ? location.pathname : location.hash.slice(1)).replace(/^\/|\/$/g, '');
+/* la web en inglés la monta publicar.js con ingles.js y vive en /en; por dentro las secciones se llaman igual */
+const ENGLISH = document.documentElement.lang === 'en', WAYS = { projects:'proyectos', about:'sobre-mi', experience:'experiencia', contact:'contacto' };
+const own = x => ENGLISH && WAYS[x] || x;
+const here = () => (REAL ? location.pathname.replace(/^\/en(?=\/|$)/, '') : location.hash.slice(1)).replace(/^\/|\/$/g, '');
+const twin = t => {                                      // esta misma página, en el otro idioma
+  const s = t.section && (ENGLISH ? t.section : Object.keys(WAYS).find(k => WAYS[k] === t.section)), p = t.section === 'proyectos' && t.slug;
+  return (ENGLISH ? '' : '/en') + (s ? '/' + s : ENGLISH ? '/' : '') + (p ? '/' + p : ''); };
 const go = url => { if (!REAL) location.hash = url; else if (url !== location.pathname) { history.pushState(null, '', url); route(); } };
 if (REAL) {
   if (/^#\/./.test(location.hash)) history.replaceState(null, '', location.hash.slice(1));
   addEventListener('popstate', route);
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="/"]');
-    if (!a || a.target || a.pathname.includes('.') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!a || a.target || a.hreflang || a.pathname.includes('.') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); go(a.getAttribute('href')); });
 }
 const parse = () => {
-  const [s='', p=''] = here().split('/');
+  const [way='', p=''] = here().split('/'), s = own(way);
   const to = { section: s in pages ? s : '', side:-1, project:-1, slug:null };
   if (to.section === 'experiencia') { to.project = 0; to.slug = 'experiencia'; }
   if (to.section !== 'proyectos') return to;
@@ -1105,7 +1116,8 @@ function route(first) {
   else if (to.project < 0) came = null;
   else if (from.slug === 'experiencia' && flow) came = Math.round(pos);
   if (active) { active.progress(1); active = null; }
-  document.querySelectorAll('header nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#/'+to.section));
+  document.querySelectorAll('header nav a:not(#lang)').forEach(a => a.toggleAttribute('aria-current', own(a.getAttribute('href').split('/').pop()) === to.section));
+  if (REAL) $('lang').href = twin(to);
   document.title = to.project >= 0 && to.slug in catalog ? catalog[to.slug][0] + ' — Jorge Cabrera' : titles[to.section] ? titles[to.section] + ' — Jorge Cabrera' : 'Jorge Cabrera — Digital Designer';
   const deep = to.section !== '';
   if (deep && intro.progress() < .95) {                 // salto directo: sin pasar por el giro
@@ -1144,7 +1156,7 @@ function route(first) {
     if (first === true) { $('camera').offsetWidth; $('camera').style.transition = ''; gsap.set('#book', { autoAlpha:0 }); gsap.set('#deckDisc', LAND()); contact(); entered.then(() => { if (cur === to) dropNeedle(); }); }
     else {
       gsap.set('#disc', { autoAlpha:0 });
-      if (from.section === 'proyectos') { const e = pic(to.slug); e.style.animation = 'none'; $('turn').append(e); printed = to.slug; tl.to(e, { opacity:0, duration:D(.6), ease:'power1.in' }, D(.1)).add(() => e.remove()); }     // la imagen se deshace y queda el vinilo negro
+      if (from.section === 'proyectos') { const on = to.slug in works ? to.slug : printed, e = pic(on); e.style.animation = 'none'; $('turn').append(e); printed = on; tl.to(e, { opacity:0, duration:D(.6), ease:'power1.in' }, D(.1)).add(() => e.remove()); }     // la imagen se deshace y queda el vinilo negro
       tl.fromTo('#deckDisc', inSleeve(), { ...hover(), duration:D(.8), ease:'power2.inOut' }, 0)   // sale de la funda
         .to('#book', { autoAlpha:0, duration:D(.4) }, 0)
         .to('#deckDisc', { rotationX:0, duration:D(.55), ease:'power2.inOut' }, D(.75))             // se vuelca
@@ -1171,7 +1183,7 @@ function route(first) {
       .add(() => $('camera').classList.remove('down'), D(.95))
       .to('#book', { autoAlpha:1, duration:D(.4) }, D(1.1))
       .to('#deckDisc', { ...inSleeve(), duration:D(.7), ease:'power2.inOut' }, D(1))
-      .add(() => { if (cur.section === 'proyectos') { blank(); pick(from.slug); } gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
+      .add(() => { if (cur.section === 'proyectos') { blank(); pick(from.slug in works ? from.slug : last(cur)); } gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
   }
 }
 $('home').addEventListener('click', () => { if (!cur.section) window.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });

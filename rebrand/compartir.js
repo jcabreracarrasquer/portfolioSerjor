@@ -3,9 +3,10 @@
 const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'assets/web/og');
 const src = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
-const { catalog, works } = vm.runInNewContext(src.slice(src.indexOf('/* ── CONTENIDO ── */'), src.indexOf('/* ── APERTURA CON SCROLL ── */')) + ';({ catalog, works })');
+const read = s => vm.runInNewContext(s.slice(s.indexOf('/* ── CONTENIDO ── */'), s.indexOf('/* ── APERTURA CON SCROLL ── */')) + ';({ catalog, works })');
 const goat = src.match(/id="home"[\s\S]*?<path d="([^"]+)"/)[1], url = f => 'file:///' + path.join(ROOT, f).replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace('%3A', ':');
-const list = [{ id:'inicio' }, ...Object.entries(works).map(([id, w]) => { const [f, , , film] = w.shots[0]; return { id, title:catalog[id][0], lead:w.lead, img:url(w.base + (film && film.poster ? film.poster : f)) }; })];
+const cards = ({ catalog, works }, dir) => Object.entries(works).map(([id, w]) => { const [f, , , film] = w.shots[0]; return { id:dir + id, title:catalog[id][0], lead:w.lead, img:url(w.base + (film && film.poster ? film.poster : f)) }; });
+const list = [{ id:'inicio' }, ...cards(read(src), ''), ...cards(read(require('./ingles.js').traducir(src).src), 'en/')];      // las inglesas, en og/en
 
 const draw = async (list, room, goat, cover) => {
   const load = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(u); i.src = u; }), bg = await load(room), out = [];
@@ -34,6 +35,6 @@ fs.writeFileSync(tmp, `<meta charset="utf-8"><body><script>(${draw})(${JSON.stri
 const dom = cp.execFileSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu', '--allow-file-access-from-files', '--user-data-dir=' + path.join(os.tmpdir(), 'compartir-perfil'), '--virtual-time-budget=20000', '--dump-dom', 'file:///' + tmp.replace(/\\/g, '/')], { maxBuffer:3e8, timeout:60000 }).toString();
 const parts = dom.split('@@').slice(1, -1);
 if (parts.length !== list.length) { console.error('✗ ' + dom.slice(-300)); process.exit(1); }
-fs.mkdirSync(OUT, { recursive:true });
+fs.mkdirSync(path.join(OUT, 'en'), { recursive:true });
 for (const p of parts) { const [id, data] = p.split('|'); fs.writeFileSync(path.join(OUT, id + '.jpg'), Buffer.from(data, 'base64')); }
 console.log(`✓ ${parts.length} imágenes para compartir`);
