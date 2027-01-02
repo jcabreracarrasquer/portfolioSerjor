@@ -111,8 +111,7 @@ try { if (!sessionStorage.getItem('cabra')) { sessionStorage.setItem('cabra', '1
   .sides a[aria-current] { color:var(--ink); font-weight:700; text-decoration:underline 2px; text-underline-offset:7px; }
   .sides a:focus-visible { outline-offset:-3px; }
   .page h2.tight { margin-bottom:0; }
-  @media (min-aspect-ratio:8/5) { .foto { display:none; } }     /* aquí ya se ve el marco con el retrato */
-  .foto { float:right; width:34%; aspect-ratio:4/5; object-fit:cover; object-position:50% 12%; margin:0 0 12px 20px; }
+  .foto { float:right; width:41%; aspect-ratio:4/5; object-fit:cover; object-position:50% 12%; margin:5px 0 12px 24px; } .page .foto ~ p { max-width:none; }      /* el texto la rodea y llega hasta su borde */
   .page h3 { clear:both; font-size:max(18px,calc(var(--S)*.034)); letter-spacing:-.015em; line-height:1.2; padding-top:18px; margin-bottom:10px; }
   .skills div { padding:12px 0; border-top:1px solid var(--line); } .skills dt { font-weight:600; font-size:16px; } .skills dd { font-size:15px; line-height:1.5; color:var(--soft); } .skills span { display:block; color:var(--ink); font-size:14px; margin-top:2px; }
   .logos { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:18px 30px; padding:6px 0 10px; } .logos img { display:block; height:30px; max-width:120px; object-fit:contain; filter:brightness(0) invert(1); opacity:.9; } .logos li:nth-child(3) img { height:52px; }
