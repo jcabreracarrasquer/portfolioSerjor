@@ -1068,7 +1068,7 @@ const parse = () => {
   return to;
 };
 const setPage = t => { $('page').innerHTML = t.section === 'proyectos' ? listPage(t.side) : pages[t.section] || pages['']; $('page').scrollTop = 0;
-  if (t.section === 'proyectos') mark(t.slug || last(t)); const on = $('page').querySelector('.sides [aria-current]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; };
+  if (t.section === 'proyectos') { mark(t.slug || (MOUSE ? '' : last(t))); if (MOUSE && !t.slug) warm(sides[t.side].tracks); } const on = $('page').querySelector('.sides [aria-current]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60; };
 
 /* contacto: se envía sin salir de la funda */
 $('page').addEventListener('submit', async e => {
@@ -1082,7 +1082,8 @@ $('page').addEventListener('submit', async e => {
 /* galletas: la cara oculta recibe el texto nuevo y el disco da media vuelta */
 const faceText = t => t.section === 'proyectos' ? ['Cara '+sides[t.side].letter, sides[t.side].name] : t.section ? ['Cara B', titles[t.section]] : ['Cara A', 'Menú'];
 const writeFace = text => print($('disc').querySelector((discRot/180) % 2 ? '.b' : '.a').querySelector('.label'), text);
-/* en la lista de proyectos, el disco lleva impresa la pieza del proyecto señalado; se queda la última */
+/* en la lista de proyectos, el disco lleva impreso el collage del proyecto señalado. Con ratón, al salir de la lista vuelve el vinilo negro; sin ratón se queda el último */
+const MOUSE = !matchMedia('(hover:none)').matches;
 let printed = '';
 const pics = {}, pic = slug => { const e = document.createElement('div'); e.className = 'pic'; e.style.setProperty('--p', `url(/rebrand/assets/web/discos/${slug}.webp)`); return e; };
 const warm = list => { for (const s of list) if (!pics[s]) { pics[s] = new Image(); pics[s].src = `/rebrand/assets/web/discos/${s}.webp`; } };
@@ -1096,13 +1097,22 @@ const press = slug => {                                  // imprime el disco; la
   warm([slug]); pics[slug].complete ? swap() : pics[slug].decode().then(swap, () => {});
 };
 const blank = () => face().querySelectorAll('.pic').forEach(e => e.remove());
-const mark = slug => { for (const a of $('page').querySelectorAll('.list a')) a.classList.toggle('on', a.hash ? a.hash.endsWith('/'+slug) : a.pathname.endsWith('/'+slug)); $('page').querySelector('.pitch').textContent = works[slug].lead; };
+const mark = slug => { for (const a of $('page').querySelectorAll('.list a')) a.classList.toggle('on', slug === '' ? false : a.hash ? a.hash.endsWith('/'+slug) : a.pathname.endsWith('/'+slug)); $('page').querySelector('.pitch').textContent = slug && works[slug].lead; };
 const pick = slug => { if (cur.project < 0 && cur.section === 'proyectos' && $('page').querySelector('.pitch')) { mark(slug); press(slug); } };
+const rest = () => {                                     // nada señalado: el collage se desvanece y queda el vinilo
+  printed = ''; warm(sides[cur.side].tracks); if ($('page').querySelector('.pitch')) mark(''); writeFace(faceText(cur));
+  for (const e of face().querySelectorAll('.pic')) { e.slug = null; if (reduce) e.remove(); else e.animate({ opacity:0 }, { duration:300, easing:'ease-out', fill:'forwards' }).onfinish = () => e.remove(); }
+};
+let at = null;                                            // dónde está el ratón, por si la lista aparece debajo de él
+addEventListener('pointermove', e => { at = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; }, { passive:true });
+document.documentElement.addEventListener('pointerleave', () => { at = null; });
+const hovered = () => { const e = MOUSE && at && document.elementFromPoint(...at); return e && e.closest('#page a[data-code]'); };
 const slugOf = a => sides.flatMap(x => x.tracks).find(s => a.href.endsWith('/'+s));
-const preview = e => { const a = e.target.closest && e.target.closest('a[data-code]'); if (cur.project >= 0 || (e.pointerType && e.pointerType !== 'mouse')) return;
-  if (cur.section === 'proyectos') { if (a) pick(slugOf(a)); } else if (!cur.section) writeFace(a ? [a.dataset.code, a.firstChild.textContent] : faceText(cur)); };
-for (const t of ['pointerover', 'pointerleave', 'focusin']) $('page').addEventListener(t, preview);
-$('disc').addEventListener('click', e => { if (e.target.className === 'pic' && cur.project < 0) go('#/proyectos/'+printed); });
+const preview = e => { if (cur.project >= 0 || (e.pointerType && e.pointerType !== 'mouse') || (e.type === 'focusout' && $('page').contains(e.relatedTarget))) return;
+  const a = e.type !== 'focusout' && e.target.closest && e.target.closest('a[data-code]') || (e.type.startsWith('focus') && hovered());      // el foco no le quita el sitio al ratón
+  if (cur.section === 'proyectos') { if (a) pick(slugOf(a)); else if (MOUSE && printed) rest(); } else if (!cur.section) writeFace(a ? [a.dataset.code, a.firstChild.textContent] : faceText(cur)); };
+for (const t of ['pointerover', 'pointerleave', 'focusin', 'focusout']) $('page').addEventListener(t, preview);
+$('disc').addEventListener('click', e => { if (e.target.className === 'pic' && printed && cur.project < 0) go('#/proyectos/'+printed); });
 /* sin ratón: al deslizar la lista, el disco va pasando los proyectos; si la lista cabe entera, sigue al dedo */
 if (matchMedia('(hover:none)').matches) {
   $('page').addEventListener('scroll', e => { const p = e.currentTarget, L = p.querySelectorAll('.list a'), h = p.scrollHeight - p.clientHeight; if (L.length && h > 30 && cur.project < 0) pick(slugOf(L[Math.round(Math.min(1, Math.max(0, p.scrollTop/h))*(L.length-1))])); }, { passive:true });
@@ -1130,10 +1140,10 @@ function route(first) {
   /* solapa y giro del disco */
   if ((to.section !== from.section || to.side !== from.side) && (first === true || to.slug !== 'experiencia')) {
     const inside = to.section === from.section;            // cambio de disciplina: más rápido
-    if (first === true) { discRot = deep ? 180 : 0; writeFace(faceText(to)); setPage(to); if (to.section === 'proyectos') press(to.slug || last(to)); gsap.set('#disc', { rotationY:discRot }); }
+    if (first === true) { discRot = deep ? 180 : 0; writeFace(faceText(to)); setPage(to); if (to.section === 'proyectos' && (to.slug || !MOUSE)) press(to.slug || last(to)); gsap.set('#disc', { rotationY:discRot }); }
     else {
       discRot += 180; blank();
-      writeFace(faceText(to)); if (to.section === 'proyectos') press(to.slug || last(to));       // la cara nueva ya sale impresa
+      printed = MOUSE ? '' : printed; writeFace(faceText(to)); if (to.section === 'proyectos' && (to.slug || !MOUSE)) press(to.slug || last(to));       // sin ratón, la cara nueva ya sale impresa
       const q = inside ? .85 : 1;                          // se levanta de la funda, da la vuelta en el aire y se vuelve a posar
       tl.to('#disc', { z:() => $('book').offsetWidth*.5, rotationX:10, duration:D(.44*q), ease:'power2.out' }, 0)
         .to('#disc', { rotationY:discRot, duration:D(.76*q), ease:'power2.inOut' }, D(.12*q))
@@ -1156,7 +1166,7 @@ function route(first) {
     if (first === true) { $('camera').offsetWidth; $('camera').style.transition = ''; gsap.set('#book', { autoAlpha:0 }); gsap.set('#deckDisc', LAND()); contact(); entered.then(() => { if (cur === to) dropNeedle(); }); }
     else {
       gsap.set('#disc', { autoAlpha:0 });
-      if (from.section === 'proyectos') { const on = to.slug in works ? to.slug : printed, e = pic(on); e.style.animation = 'none'; $('turn').append(e); printed = on; tl.to(e, { opacity:0, duration:D(.6), ease:'power1.in' }, D(.1)).add(() => e.remove()); }     // la imagen se deshace y queda el vinilo negro
+      if (from.section === 'proyectos' && (to.slug in works || printed)) { const on = to.slug in works ? to.slug : printed, e = pic(on); e.style.animation = 'none'; $('turn').append(e); printed = on; tl.to(e, { opacity:0, duration:D(.6), ease:'power1.in' }, D(.1)).add(() => e.remove()); }     // la imagen se deshace y queda el vinilo negro
       tl.fromTo('#deckDisc', inSleeve(), { ...hover(), duration:D(.8), ease:'power2.inOut' }, 0)   // sale de la funda
         .to('#book', { autoAlpha:0, duration:D(.4) }, 0)
         .to('#deckDisc', { rotationX:0, duration:D(.55), ease:'power2.inOut' }, D(.75))             // se vuelca
@@ -1177,13 +1187,13 @@ function route(first) {
       .to('#content', { opacity:1, duration:D(.3) }, D(1.9))
       .add(() => { if (cur.project >= 0) { dropNeedle(); $('content').focus({ preventScroll:true }); } }, D(2));
   } else if (!now && was) {
-    liftNeedle(); tl.add(() => straighten(.6), D(.45));
+    liftNeedle(); tl.add(() => straighten(.6), D(.45)); if (MOUSE && to.section === 'proyectos') rest();
     tl.to('#content', { opacity:0, duration:D(.25) }, 0)
       .to('#deckDisc', { ...hover(), duration:D(.6), ease:'power2.inOut' }, D(.45))
       .add(() => $('camera').classList.remove('down'), D(.95))
       .to('#book', { autoAlpha:1, duration:D(.4) }, D(1.1))
       .to('#deckDisc', { ...inSleeve(), duration:D(.7), ease:'power2.inOut' }, D(1))
-      .add(() => { if (cur.section === 'proyectos') { blank(); pick(from.slug in works ? from.slug : last(cur)); } gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#player', { visibility:'hidden' }); gsap.set('#content', { opacity:1 }); });
+      .add(() => { gsap.set('#player', { visibility:'hidden' }); if (cur.section === 'proyectos') { const a = hovered(); blank(); if (a) pick(slugOf(a)); else if (!MOUSE) pick(from.slug in works ? from.slug : last(cur)); } gsap.set('#disc', { autoAlpha:1 }); contact(); gsap.set('#content', { opacity:1 }); });
   }
 }
 $('home').addEventListener('click', () => { if (!cur.section) window.scrollTo({ top:0, behavior:reduce ? 'auto' : 'smooth' }); });
